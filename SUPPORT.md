@@ -1,6 +1,6 @@
 # Support
 
-Easy Ads Integration Validator is a static analysis tool. Support answers are limited to the documented CLI, MCP, report, policy, and Unity MAX or LevelPlay workflows.
+Easy Ads Integration Validator is a static analysis tool. Support answers are limited to the documented CLI, MCP, report, policy, and Unity MAX, LevelPlay, or CloudX workflows. See the [SDK compatibility table](README.md#supported-versions) for minimums and explicitly reviewed versions.
 
 ## Before Asking For Help
 

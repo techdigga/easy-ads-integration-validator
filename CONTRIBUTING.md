@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for helping improve Easy Ads Integration Validator. Contributions should keep the tool focused on static inspection of Unity AppLovin MAX and LevelPlay mediation projects.
+Thank you for helping improve Easy Ads Integration Validator. Contributions should keep the tool focused on static inspection of Unity AppLovin MAX, LevelPlay, and CloudX mediation projects.
 
 ## Before Opening A Change
 

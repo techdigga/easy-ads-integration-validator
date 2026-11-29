@@ -15,6 +15,50 @@ Indirect evidence is bounded and syntax-derived. The profile follows recognized 
 
 Direct imports are recognized under `Assets/LevelPlay` and the legacy-compatible `Assets/IronSource` root. UPM uses `com.unity.services.levelplay`; legacy `com.ironsource.mediation` metadata remains recognized for compatibility.
 
+## Reviewed SDK Versions
+
+The minimum remains Unity LevelPlay SDK **9.0.0**. Version-dependent privacy
+and revenue guidance is based on inspected Unity packages 9.4.1, 9.5.0 and
+9.6.0. Missing, conflicting, duplicate-install or unreviewed wrapper evidence
+does not establish newer API semantics; version-independent checks still run.
+
+These additive checks target the 1.3.0 release candidate.
+Version-boundary fixtures and CLI/MCP report parity were checked;
+no representative LevelPlay game was available. This is static compatibility
+coverage, not runtime certification or scene/prefab component support.
+
+- 9.4.1 uses the dictionary `SetGDPRConsents` API and global
+  `LevelPlay.OnImpressionDataReady` event.
+- 9.5.0 and 9.6.0 add singular `SetGDPRConsent` and per-ad
+  `OnAdImpressionDataReady`. The older plural setter and global event remain
+  callable but receive deprecation guidance. Explicit project aliases remain
+  available without certifying official SDK behavior.
+- Per-ad revenue subscriptions belong to each ad instance after construction
+  and before load/show. Legacy global subscriptions belong before SDK
+  initialization. Unproven ordering or partial instance coverage is advisory.
+- Revenue forwarding remains optional. Nullable revenue and metadata fields
+  are not universally required to be populated. Direct Unity UI mutations in
+  revenue handlers need a main-thread boundary; an unrelated dispatcher call
+  elsewhere does not establish one.
+
+Unity wrapper versions, native declarations and committed resolver records are
+separate evidence. The 9.6.0 package's Network Manager catalog is not a dependency
+lock, and a dependency XML `unityversion` is not the Unity wrapper version.
+Four-part iOS pod versions are retained; CocoaPods and Swift alternatives do not
+prove installed packages or double linking.
+
+For explicit Android native SDK 9.8.0 evidence, `LP009` can advise reviewing
+copied blanket ProGuard keep rules and incompatible explicit Ad Quality pins
+outside `[9.12.0,10.0.0)`. Native 9.7.0 already included consumer rules; this is
+not a new universal keep-file requirement. Missing or unknown Ad Quality
+evidence does not require a separate installation or initialization, and the
+Android condition does not impose an iOS minimum. Generated builds and actual
+dependency resolution remain outside scope.
+
+See Unity's official [privacy guidance](https://docs.unity.com/en-us/grow/levelplay/sdk/unity/regulation-advanced-settings)
+and [impression-level revenue guidance](https://docs.unity.com/en-us/grow/levelplay/sdk/unity/impression-level-revenue-integration).
+Scene/prefab components and app-open ads remain excluded.
+
 ## Rules
 
 Default severities and confidence behavior below are the profile defaults before policy overrides.
@@ -55,9 +99,9 @@ Default severities and confidence behavior below are the profile defaults before
 | `LP032` | Fullscreen retry behavior has visible delay, cap, or backoff evidence. | Medium | Static analysis cannot prove runtime retry limits; missing retry evidence remains `UNKNOWN` because LP031 owns retry existence. | Add a retry cap, fixed delay plus limit, exponential backoff, or a maximum delay clamp. |
 | `LP033` | Fullscreen load-failed, display-failed, and closed callbacks reach a load on the matching ad object. | Medium | Bounded same-owner helpers, subscribed events, and literal/`nameof` Unity Invoke scheduling are recognized. Retry-like names or state flags alone do not establish a load; unresolved signals warn with focused evidence. Missing terminal callback evidence is `UNKNOWN`. | Verify that each terminal callback reaches `LoadAd` on the matching object through a helper, subscriber, or scheduled consumer. |
 | `LP034` | Initial LevelPlay loading is staged behind initialization callbacks, guards, or delays. | Low | This is a best-practice advisory and does not prove runtime sequencing. | Start the first load after initialization success and stage later formats behind a guard or delay. |
-| `LP035` | Optional impression-data revenue callbacks are present for used LevelPlay formats when revenue intent is visible. | Medium | Revenue forwarding is optional; known SDK versions below `9.5.0` receive a version-compatibility `WARN`; missing callback evidence remains advisory and runtime delivery is outside the boundary. | For SDK `9.5.0+`, subscribe to `OnAdImpressionDataReady` per used format before forwarding impression revenue. |
+| `LP035` | Optional impression-data callbacks cover visible ad instances with version-appropriate ordering. | Medium | Reviewed 9.4.1 global events remain valid; reviewed 9.5.0/9.6.0 per-ad callbacks are instance-specific. Missing/ambiguous version, ordering or coverage is advisory; runtime delivery is not proven. | Subscribe per instance before load/show, or use the legacy global callback before initialization; review deprecation guidance for the detected wrapper. |
 | `LP036` | Detected Firebase Analytics, AppsFlyer, and Adjust revenue contracts have canonical event/API and required field evidence. | Low | No detected provider keeps the rule neutral; incomplete provider evidence is advisory because provider delivery, dashboards, and indirect runtime pipelines are not proven. | Forward LevelPlay impression revenue through each detected provider's canonical contract with required value, currency, and network/mediation fields where applicable. |
-| `LP037` | LevelPlay revenue handlers preserve useful impression fields and avoid direct Unity UI/scene mutation without main-thread dispatch. | Low | Payload completeness and thread affinity are heuristic; generated code and runtime callback behavior are outside the boundary. | Preserve revenue, network, format, and instance data where available, and dispatch UI/scene work to Unity's main thread. |
+| `LP037` | LevelPlay revenue handlers avoid direct Unity UI/scene mutation without a recognized main-thread dispatch body. | Low | Nullable payload fields need not all be present; generated code, actual values and runtime callback behavior are outside the boundary. | Preserve useful metadata when available, handle nullable revenue, and dispatch UI/scene work to Unity's main thread. |
 | `LP038` | LevelPlay adapter-debug settings are disabled for production. | Medium | Reads LevelPlay settings under the supplied root; it cannot prove which Unity configuration was used for a particular build. | Disable `EnableAdapterDebug` before release unless the release intentionally requires adapter diagnostics. |
 | `LP039` | LevelPlay Integration Helper and `ValidateIntegration` diagnostics are not left active unexpectedly. | Low | Static analysis reports settings and API call evidence; it cannot prove whether a call is reachable in a release build. | Use Integration Helper during development, then disable the setting and remove `ValidateIntegration` from release paths. |
 | `LP040` | LevelPlay debug, test-suite, and verbose hooks are reviewed for production safety. | Medium | Debug APIs, `LaunchTestSuite`, test-suite metadata, logs, and test literals are heuristic; compile defines, wrappers, and generated/native code may not be visible. | Remove production debug/test hooks or guard them to development-only build paths before release. |

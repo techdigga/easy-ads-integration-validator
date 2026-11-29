@@ -2,9 +2,18 @@
 
 The current public package supports embedded default policy plus an optional local JSON policy passed with `--policy <path>`. Local policy values override defaults. YAML and remote policy loading are not available. Select `levelplay-unity` with `--mediation levelplay --profile levelplay-unity` for LevelPlay SDK `9.0.0+` scans; the default remains `max-unity`. MAX-specific policy values under `maxUnity` apply only to MAX scans.
 
+## SDK Version Boundaries
+
+The three mediation floors are MAX `8.6.0`, LevelPlay `9.0.0`, and CloudX
+`4.10.0`. Explicitly reviewed versions are listed in the
+[MAX](max-unity-profile.md#reviewed-sdk-versions),
+[LevelPlay](levelplay-unity-profile.md#reviewed-sdk-versions), and
+[CloudX](cloudx-unity-profile.md) references. Changing a policy threshold does
+not add reviewed semantics for another SDK version.
+
 ## CloudX Policy
 
-Version 1.2.0 accepts `--mediation cloudx --profile cloudx-unity` and a local `cloudXUnity` section. Other mediation sections do not configure CloudX.
+Version 1.3.0 accepts `--mediation cloudx --profile cloudx-unity` and a local `cloudXUnity` section. Other mediation sections do not configure CloudX.
 
 ```json
 {

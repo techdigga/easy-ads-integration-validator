@@ -1,14 +1,19 @@
 # CloudX Unity Profile
 
-The `cloudx-unity` profile inspects Unity CloudX integrations using local, read-only static evidence. Select `--mediation cloudx --profile cloudx-unity`; MAX remains the default. CloudX is included in version 1.2.0. Acceptance used the pinned demo and fixtures only.
+The `cloudx-unity` profile inspects Unity CloudX integrations using local, read-only static evidence. Select `--mediation cloudx --profile cloudx-unity`; MAX remains the default. Acceptance is limited to the recorded demo and fixture evidence, not a representative production game.
 
-The reviewed Unity wrapper is **4.10.0**. Known older versions fail the minimum policy; newer versions receive a compatibility-unverified warning until reviewed. This is not a blanket support promise for every later SDK. The reference is the [official 4.10.0 release](https://github.com/cloudx-io/cloudx-unity/releases/tag/v4.10.0), including its Unity package, and the [official integration guide](https://docs.cloudx.io/en/unity/integration). No vendor SDK source or binary is distributed with this validator.
+The reviewed Unity wrappers are **4.10.0, 4.12.0, and 4.13.0**. The minimum remains **4.10.0**; other versions above that floor retain compatibility-unverified guidance. This is not a blanket support promise for every later SDK. References are the official Unity packages for [4.10.0](https://github.com/cloudx-io/cloudx-unity/releases/tag/v4.10.0), [4.12.0](https://github.com/cloudx-io/cloudx-unity/releases/tag/v4.12.0), and [4.13.0](https://github.com/cloudx-io/cloudx-unity/releases/tag/v4.13.0), plus the [integration guide](https://docs.cloudx.io/en/unity/integration). No vendor SDK source or binary is distributed with this validator. These additive compatibility changes target the 1.3.0 release candidate; the original 4.10.0 reference remains supported.
 
 ```bash
 easy-ads-validator scan /path/to/unity-project --mediation cloudx --profile cloudx-unity --format json --report-detail compact
 ```
 
 ## Scope And Evidence
+
+The compatibility refresh has version-boundary fixture coverage and matching
+CLI/MCP reports. No representative CloudX game was available for this refresh;
+the earlier demo acceptance was not rerun. These results do not certify runtime
+integration or expand the supported ad formats.
 
 - Standalone interstitial, rewarded, banner, and MREC flows are the initial scope. First Look, Trusted Arbiter, Orchestrator, and unsupported formats receive explicit coverage limits, not complete-validation claims.
 - Direct import under `Assets/CloudXSdk` is recognized using package identity, API source, assembly definitions, and platform artifacts together. Package metadata alone does not prove installation. No official UPM installation route or mandatory CloudX settings asset is assumed.
@@ -25,7 +30,7 @@ These are static checks, not guarantees that ads serve or legal requirements are
 | Rule | Check | Remediation |
 | --- | --- | --- |
 | `CX001` | Recognizable, complete CloudX installation evidence. | Retain the official Unity package structure and required source identity; do not infer installation from a filename alone. |
-| `CX002` | Wrapper minimum version and agreement between authoritative sources. | Use the reviewed 4.10.0 baseline and align conflicting metadata; review newer versions before claiming compatibility. |
+| `CX002` | Wrapper minimum version and agreement between authoritative sources. | Keep the 4.10.0 minimum and align metadata; reviewed wrappers are 4.10.0, 4.12.0 and 4.13.0. Other versions need compatibility review. |
 | `CX003` | Duplicate active installations. | Keep a single active CloudX installation; distinguish inactive backups from compiled SDK copies. |
 | `CX004` | Runtime and Editor assembly definitions. | Restore valid SDK assembly definitions and their intended platform boundaries. |
 | `CX005` | Selected-platform bridges and integration artifacts. | Restore the required Android/iOS source artifacts from the official package. |
@@ -79,6 +84,38 @@ These are static checks, not guarantees that ads serve or legal requirements are
 
 ## Network And Revenue Reports
 
+### Version-Dependent Evidence
+
+| Unity wrapper | Package-declared Android core | Package-declared iOS core |
+| --- | --- | --- |
+| 4.10.0 | 4.10.0 | 3.11.0 |
+| 4.12.0 | 4.12.0 | 3.12.0 |
+| 4.13.0 | 4.13.0 | 3.13.0 |
+
+These are reference declarations, not installed or resolved versions. Native
+guidance uses the selected platform's own evidence; missing, ranged, conflicting,
+or unreviewed pins cannot inherit newer behavior from the Unity version alone.
+Known iOS source hooks require the matching wrapper and exact reviewed raw-byte
+hash. A matching class name or a modified hook does not qualify for that shortcut.
+
+Newer native SDK transient initialization retry does not establish permanent
+failure handling or justify duplicate initialization. Automatic expired-ad
+replacement is not recovery after close or display failure. Readiness still
+needs matching-unit show/failure handling; delayed inactive-app callbacks are not
+proof of Unity-main-thread delivery. No universal numeric error-code contract is
+assumed across native releases.
+
+Active BidMachine declarations are recognized; commented templates are not
+installed adapters. Reviewed iOS adapter pins for Meta 6.22.1.0, Digital Turbine
+8.5.1.0 and MobileFuse 1.13.0.0 carry a 15.0 deployment requirement; core alone
+still declares 13.0. Android core 4.13.0 guidance checks explicit OkHttp evidence
+against the reviewed 4.x minimum 4.12.1 or 5.x minimum 5.5.1. Missing transitive
+evidence is not proof of an incompatible library.
+
+Optional iOS ad-values and mediator metadata do not become mandatory revenue
+fields. Existing destination-specific payload and background UI safety checks
+remain in effect for all reviewed wrappers.
+
 The network matrix reports declaration and resolution evidence, Android/iOS versions, platform gaps, and conflicts. Commented adapter templates do not become installed networks. Unrelated native libraries remain separate rather than being attributed to CloudX. The matrix cannot prove Gradle/CocoaPods resolution or native runtime initialization.
 
 Dependency XML discovery uses fixed SDK/Editor roots plus Editor directories already present in the shared C# index, not a second unrestricted Assets traversal. Literal top-level dependency blocks can be read inside supported Unity template shapes. External scripts, local JAR inputs, generated placeholders, and opaque template sections retain incomplete resolution/compatibility evidence even when declared adapter rows are shown.
@@ -89,7 +126,7 @@ Revenue checks recognize owned manual routes and supported native connector evid
 
 ## Known Limits
 
-- Only pinned CloudX 4.10.0 semantics have been reviewed. Package and source-tag differences are accounted for in the internal reference; newer SDK semantics are not silently assumed.
+- Only pinned CloudX 4.10.0, 4.12.0 and 4.13.0 references have been reviewed. Package and source-tag differences are accounted for; other SDK semantics are not silently assumed.
 - Cross-owner event buses, opaque delegates, reflection execution, remote configuration, runtime scheduling, and arbitrary property evaluation are not executed or assumed proven.
 - The recognized First Look fallback is deliberately narrow: typed CloudX failure, matching unit, and an owned same-controller helper leading to the matching MAX load. Other advanced paths retain explicit review/exclusion reasons.
 - Generated Android manifests, generated Info.plist/Xcode output, native binaries, dashboard settings, network serving, and real consent UX are outside the static proof boundary. Network-derived SKAN completeness remains deferred.

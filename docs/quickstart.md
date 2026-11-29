@@ -1,14 +1,14 @@
 # Quickstart
 
-This walkthrough takes a Unity developer from installation to a first AppLovin MAX or Unity LevelPlay audit. For the complete guide map and support links, see the [Documentation index](index.md) and [README](../README.md).
+This walkthrough takes a Unity developer from installation to a first AppLovin MAX, Unity LevelPlay, or CloudX audit. For the complete guide map and support links, see the [Documentation index](index.md) and [README](../README.md).
 
 ## 1. Install The CLI
 
-Install .NET 8, .NET 9, or .NET 10. These commands target package `1.2.0`;
+Install .NET 8, .NET 9, or .NET 10. These commands target package `1.3.0`;
 check [GitHub Releases](https://github.com/techdigga/easy-ads-integration-validator/releases) for availability before installing:
 
 ```bash
-dotnet tool install --global EasyAdsIntegrationValidator --version 1.2.0
+dotnet tool install --global EasyAdsIntegrationValidator --version 1.3.0
 ```
 
 Verify the command:
@@ -46,7 +46,10 @@ PowerShell example:
 easy-ads-validator scan "C:\Projects\My Unity Game"
 ```
 
-The default profile is Unity AppLovin MAX. You can state it explicitly:
+The default profile is Unity AppLovin MAX (minimum `8.6.0`). See the
+[SDK compatibility table](../README.md#supported-versions) for all three minimums
+and explicitly reviewed version sets; a policy floor does not certify every
+later release. You can state the MAX profile explicitly:
 
 ```bash
 easy-ads-validator scan /path/to/unity-project --platform unity --mediation max --profile max-unity
@@ -69,7 +72,7 @@ For CloudX:
 easy-ads-validator scan ./MyUnityProject --mediation cloudx --profile cloudx-unity --format json --report-detail compact
 ```
 
-The [CloudX profile](cloudx-unity-profile.md) covers reviewed wrapper 4.10.0 semantics for standalone interstitial, rewarded, banner, and MREC. Newer versions and advanced loading modes retain compatibility/coverage review notices. Use the same matching pair in MCP requests; MAX remains the default.
+The [CloudX profile](cloudx-unity-profile.md) requires wrapper `4.10.0` or newer and covers reviewed `4.10.0`, `4.12.0`, and `4.13.0` semantics for standalone interstitial, rewarded, banner, and MREC. Other wrapper versions and advanced loading modes retain compatibility/coverage review notices. Use the same matching pair in MCP requests; MAX remains the default.
 
 ## 3. Choose Report Output
 
@@ -154,7 +157,7 @@ Policy can adjust supported thresholds, required networks, severity overrides, a
 Install the optional MCP package at the same version as the CLI:
 
 ```bash
-dotnet tool install --global EasyAdsIntegrationValidator.Mcp --version 1.2.0
+dotnet tool install --global EasyAdsIntegrationValidator.Mcp --version 1.3.0
 easy-ads-validator-mcp
 ```
 

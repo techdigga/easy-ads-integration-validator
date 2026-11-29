@@ -14,6 +14,11 @@ Many MAX rules use the shared MAX SDK API reference. The reference is extracted 
 
 ## SDK Import And Version
 
+The policy minimum remains MAX Unity 8.6.0. See the
+[reviewed SDK versions](#reviewed-sdk-versions) for the
+8.6.4 through 8.7.0 package audit, native dependency boundaries, and Unity
+6000.5+ iOS guidance. Newer package review does not imply runtime verification.
+
 | Rule | Check | Default severity | Static-analysis limits | Remediation pattern |
 | --- | --- | --- | --- | --- |
 | `MAX001` | Detects one MAX install mode: direct Unity package import under known asset roots, or UPM package `com.applovin.mediation.ads`. | Critical | Cannot see files outside the supplied root or generated-only artifacts. Direct plus UPM evidence is a duplicate install failure. | Keep exactly one MAX install mode and retain package or asset evidence under the supplied root. |
@@ -23,6 +28,50 @@ Many MAX rules use the shared MAX SDK API reference. The reference is extracted 
 | `MAX005` | Reads Unity version and compares it with `minimumUnityVersion` (`2022.3.62f2` by default). | Medium | Cannot infer version when `ProjectVersion.txt` is missing or malformed. | Upgrade to the configured minimum or newer; Unity 6 is recommended for current ad network and Google Play policy support. |
 | `MAX006` | Requires MAX SDK assembly definition files for direct imports and checks UPM package contents when available. | High | Manifest-only UPM installs may be `UNKNOWN` when package contents are absent from the supplied root. | Import the complete MAX package with expected asmdefs under the supplied root. |
 | `MAX007` | Requires MAX `AppLovinSettings.asset` evidence. | High | Generated settings files do not satisfy the rule because existing projects should include the settings asset. | Open MAX settings or Integration Manager in Unity, configure the project, and retain `AppLovinSettings.asset` under the supplied root. |
+
+## Reviewed SDK Versions
+
+The minimum remains MAX Unity **8.6.0**. The compatibility refresh reviews
+8.6.4, 8.6.5, 8.6.6, 8.6.7 and 8.7.0 without raising that minimum. Version
+detection retains direct-import and committed UPM source support. Manifest-only
+UPM references do not establish the contents of a locally absent package.
+
+These additive checks target the 1.3.0 release candidate. Verification combines
+version-boundary fixtures and CLI/MCP
+report parity; it does not certify runtime compatibility. The available game
+scan used an older MAX SDK, not 8.7.0. Minimum policy and excluded ad formats are
+unchanged.
+
+| Unity plugin | Bundled Android SDK | Bundled iOS SDK | Dependency declarations |
+| --- | --- | --- | --- |
+| 8.6.4 | 13.6.3 | 13.6.3 | Maven and CocoaPods |
+| 8.6.5 | 13.6.4 | 13.6.4 | Maven and CocoaPods |
+| 8.6.6 | 13.6.4 | 13.6.4 | Maven, CocoaPods and alternative Swift package |
+| 8.6.7 | 13.7.0 | 13.7.0 | Maven, CocoaPods and alternative Swift package |
+| 8.7.0 | 13.7.0 | 13.7.0 | Maven, CocoaPods and alternative Swift package |
+
+These are bundled native versions, not an inferred resolution state or a list
+of all compatible native overrides. `MAX051` can warn when an exact observed
+core pin differs from a uniquely identified reviewed package. Unknown,
+conflicting, incomplete or unreviewed wrapper evidence does not select a pin.
+For UPM, the committed SDK source version must agree with the manifest; a
+manifest alone does not enable native-pin comparison. Uncertain native
+versions are isolated by platform, declaration route and origin, so an iOS
+range does not hide an exact Android observation. Unscoped discovery or parsing
+gaps suppress comparisons conservatively.
+Android declarations and committed resolver records remain distinct; iOS
+CocoaPods and Swift declarations are not treated as proof of resolution or
+double linking.
+
+`SetUserData` is not consent or impression-revenue forwarding evidence.
+`OnExpiredAdReloadedEvent` remains optional and does not replace close or failure
+callbacks for recovery checks. The audited 8.7.0 release adds no new required
+callback or ad format to the profile.
+
+For Unity 6000.5+ iOS integrations, review the MAX 8.6.7 native source fix in the
+[official release history](https://github.com/AppLovin/AppLovin-MAX-Unity-Plugin/releases/tag/release_8_6_7).
+The validator does not predict a build failure from the Unity/plugin version pair:
+projects can patch native source, and generated Xcode output is outside scope.
 
 ## Platform Settings
 
@@ -91,7 +140,7 @@ The matrix does not run External Dependency Manager, Gradle, CocoaPods, Unity, o
 | Rule | Check | Default severity | Static-analysis limits | Remediation pattern |
 | --- | --- | --- | --- | --- |
 | `MAX050` | Compares `requiredNetworks` with detected adapter/dependency evidence, including common MAX adapter aliases such as `google-adapter`, `facebook-adapter`, and `bytedance-adapter`; absent policy-listed networks warn for review. | High | Incomplete dependency evidence returns `UNKNOWN`; no dashboard/API confirmation. | Add the desired adapter/dependency evidence or adjust the policy network list. |
-| `MAX051` | Checks native dependency evidence for required networks. | High | Missing dependency files under the supplied root may produce `UNKNOWN` or `WARN`. | Retain resolver XML, Gradle, pods, postprocess, or plugin evidence under the supplied root when available. |
+| `MAX051` | Checks native dependency evidence for required networks and warns on explicit core native pins differing from a reviewed MAX package. | High | Missing dependency files may produce `UNKNOWN` or `WARN`. Core comparisons require complete evidence and an unambiguous reviewed wrapper; pod/Swift declarations do not prove iOS resolution. | Retain committed dependency evidence and review intentional native overrides against the MAX package reference. A pin difference is not proof of incompatibility. |
 | `MAX052` | Neutral compatibility rule; direct mediated SDK initialization is not checked in the current MAX Unity profile. | Low | No mediated SDK initialization claim is made because direct setup can be legitimate for another integration. | Review adapter documentation separately when an adapter requires additional setup. |
 
 ## Callback Wiring

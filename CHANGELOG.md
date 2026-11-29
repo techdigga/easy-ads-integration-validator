@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.3.0
+
+### SDK Compatibility
+
+- Added reviewed MAX Unity 8.7.0 compatibility, including direct/committed UPM version evidence, platform-specific native declarations, and separate CocoaPods/Swift dependency evidence. MAX 8.6.0 remains the policy minimum.
+- Added version-aware LevelPlay Unity 9.5.0/9.6.0 privacy and per-ad impression-revenue guidance while retaining 9.0.0+ support and legacy API paths. Native Android 9.8.0 and optional Ad Quality guidance apply only when their own evidence establishes applicability.
+- Added reviewed CloudX Unity 4.12.0/4.13.0 compatibility alongside 4.10.0, including matching iOS build-hook evidence, adapter/native dependency requirements, and bounded initialization/readiness/recovery guidance. Expired-ad replacement is not treated as proof of failure recovery.
+- Kept wrapper versions, declared native dependencies, and committed resolution evidence separate. Missing, conflicting or unreviewed versions do not inherit unproven newer SDK behavior.
+
+### Reports And Maintenance
+
+- Verified matching CLI/MCP findings and matrices across all three baseline profile fixtures and updated compatibility documentation.
+- Clarified low-context agent usage: start with scan counts, request filtered summaries and selected findings, and distinguish report-size estimates from actual model token usage.
+- Aligned runtime dependency selections with the advertised .NET 8, .NET 9 and .NET 10 tool targets. CLI/MCP commands, the four read-only tools and report schema 1.0 remain unchanged.
+
+The SDK minimums remain MAX 8.6.0, LevelPlay 9.0.0 and CloudX 4.10.0. This refresh
+does not add scene/prefab inspection, app-open ads or other ad formats. New-version
+coverage uses static fixtures; no representative LevelPlay or CloudX game was
+available, and the available MAX game used an older SDK. Static checks do not
+certify generated builds, ad serving, analytics delivery or legal compliance.
+Release availability is announced on [GitHub Releases](https://github.com/techdigga/easy-ads-integration-validator/releases).
+
 ## 1.2.0
 
 - Added an opt-in CloudX Unity profile with 52 static checks for the reviewed 4.10.0 wrapper. Select it with `easy-ads-validator scan <PROJECT_ROOT> --mediation cloudx --profile cloudx-unity`. MAX remains the default and LevelPlay SDK 9+ remains available.

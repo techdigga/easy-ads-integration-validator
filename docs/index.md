@@ -1,6 +1,6 @@
 # Documentation
 
-Easy Ads Integration Validator is a static Unity AppLovin MAX, LevelPlay, and CloudX mediation audit tool. This documentation targets package `1.2.0`; release availability is announced on [GitHub Releases](https://github.com/techdigga/easy-ads-integration-validator/releases). Use this page to choose the right guide.
+Easy Ads Integration Validator is a static Unity AppLovin MAX, LevelPlay, and CloudX mediation audit tool. This documentation targets package `1.3.0`; release availability is announced on [GitHub Releases](https://github.com/techdigga/easy-ads-integration-validator/releases). Use this page to choose the right guide.
 
 ## Guides
 
@@ -10,7 +10,7 @@ Easy Ads Integration Validator is a static Unity AppLovin MAX, LevelPlay, and Cl
 | [Configuration](configuration.md) | Customize supported policy thresholds, required networks, aliases, and report detail. |
 | [MAX Unity Profile](max-unity-profile.md) | Understand the validation areas, evidence, statuses, and static-analysis limits. |
 | [LevelPlay Unity Profile](levelplay-unity-profile.md) | Understand `levelplay-unity`, SDK `9.0.0+`, `LP001`-`LP040`, adapter matrix statuses, consent/privacy evidence, callback checks, production safety, and static-only limits. |
-| [CloudX Unity Profile](cloudx-unity-profile.md) | Review 4.10.0 SDK evidence, 52 checks, matrices, standalone formats, and explicit advanced-mode limits. |
+| [CloudX Unity Profile](cloudx-unity-profile.md) | Review 4.10.0/4.12.0/4.13.0 SDK evidence, 52 checks, matrices, standalone formats, and explicit advanced-mode limits. |
 | [Agent Contract](agent-contract.md) | Feed compact or full reports to Codex, Claude, or another coding agent safely. |
 | [JSON Report Schema](schemas/audit-report.schema.json) | Validate stable machine-readable reports in CI and agent workflows. |
 | [Artifact Verification](artifact-verification.md) | Verify release checksums and understand download trust limitations. |
@@ -46,7 +46,7 @@ For CloudX-enabled builds, use `mediation: "cloudx"` with `profile: "cloudx-unit
 
 ## Public Scope
 
-The current package supports Unity projects using AppLovin MAX by default or the explicit Unity LevelPlay `levelplay-unity` profile. MAX defaults are Unity `2022.3.62f2+`, MAX plugin `8.6.0+`, and EDM4U `1.2.185+`; LevelPlay requires SDK `9.0.0+`. It does not run Unity, builds, devices, runtime logs, dashboard APIs, callback delivery, or legal compliance checks. It does inspect source-level callback wiring, load ordering, and obvious thread/UI risks. `WARN` and `UNKNOWN` findings are review prompts, not runtime certification. See the official [MAX Unity integration guide](https://developers.applovin.com/en/max/unity/overview/integration/) and [LevelPlay Unity package guide](https://docs.unity.com/en-us/grow/levelplay/sdk/unity/package-integration) for SDK setup.
+The current package supports Unity projects using AppLovin MAX by default, or explicit `levelplay-unity` and `cloudx-unity` profiles. SDK minimums are MAX `8.6.0`, LevelPlay `9.0.0`, and CloudX `4.10.0`. See the [compatibility table](../README.md#supported-versions) for explicitly reviewed versions and shared toolchain baselines; minimums do not certify all newer SDK behavior. It does not run Unity, builds, devices, runtime logs, dashboard APIs, callback delivery, or legal compliance checks. It does inspect source-level callback wiring, load ordering, and obvious thread/UI risks. `WARN` and `UNKNOWN` findings are review prompts, not runtime certification. Each profile guide links to the corresponding official SDK documentation.
 
 ## Support
 
