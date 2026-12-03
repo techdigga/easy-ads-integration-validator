@@ -1,6 +1,6 @@
 # LevelPlay Unity Profile
 
-The `levelplay-unity` profile provides static Unity LevelPlay mediation checks for SDK `9.0.0` and newer. Known SDK versions before `9.0.0` fail `LP002`; the current public package does not claim support for older SDKs.
+The `levelplay-unity` profile provides static Unity LevelPlay mediation checks. Known SDK versions below the policy floor fail `LP002`; meeting that floor does not certify all newer releases. See the [SDK compatibility catalog](https://github.com/techdigga/easy-ads-integration-validator/blob/main/docs/sdk-compatibility.md).
 
 The profile recognizes the official LevelPlay Unity SDK in two installation forms:
 
@@ -17,12 +17,21 @@ Direct imports are recognized under `Assets/LevelPlay` and the legacy-compatible
 
 ## Reviewed SDK Versions
 
-The minimum remains Unity LevelPlay SDK **9.0.0**. Version-dependent privacy
-and revenue guidance is based on inspected Unity packages 9.4.1, 9.5.0 and
-9.6.0. Missing, conflicting, duplicate-install or unreviewed wrapper evidence
+<!-- compatibility:profile-levelplay:start -->
+| Unity mediation SDK | Minimum SDK policy | Minimum Unity policy | Explicitly reviewed wrappers |
+| --- | --- | --- | --- |
+| Unity LevelPlay | 9.0.0 | 2022.3.62f2 | 9.4.1, 9.5.0, 9.6.0 |
+
+Reviewed wrappers are discrete evidence sets, not continuous ranges or upper bounds. Meeting a policy floor does not certify later SDK behavior. Unity wrapper and native dependency versions are separate; unreviewed evidence retains uncertainty.
+
+Selection: `--mediation levelplay --profile levelplay-unity`.
+
+Unity wrappers, native declarations and resolver records are selected independently. A Network Manager catalog is not a dependency lock; no native version is inferred from the wrapper alone.
+<!-- compatibility:profile-levelplay:end -->
+
+Missing, conflicting, duplicate-install or unreviewed wrapper evidence
 does not establish newer API semantics; version-independent checks still run.
 
-These additive checks target the 1.3.0 release candidate.
 Version-boundary fixtures and CLI/MCP report parity were checked;
 no representative LevelPlay game was available. This is static compatibility
 coverage, not runtime certification or scene/prefab component support.

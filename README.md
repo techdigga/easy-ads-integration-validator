@@ -6,6 +6,8 @@ Easy Ads Integration Validator is a local, read-only static analysis tool for Un
 
 **One scan. Clear evidence. Faster fixes.**
 
+[Quickstart](docs/quickstart.md) | [SDK compatibility](docs/sdk-compatibility.md) | [MCP setup](docs/agent-contract.md#mcp-onboarding) | [Documentation](docs/index.md) | [Downloads](https://github.com/techdigga/easy-ads-integration-validator/releases)
+
 ## Why Teams Use It
 
 - Check mediation setup without opening Unity or building the game.
@@ -16,7 +18,7 @@ Easy Ads Integration Validator is a local, read-only static analysis tool for Un
 
 ## What It Validates
 
-Version `1.3.0` refreshes reviewed compatibility for MAX Unity 8.7.0, LevelPlay Unity 9.6.0, and CloudX Unity 4.12.0/4.13.0. Existing minimums and ad formats are unchanged. The refresh uses version-boundary fixtures and CLI/MCP parity checks, without representative LevelPlay or CloudX game acceptance. Check [GitHub Releases](https://github.com/techdigga/easy-ads-integration-validator/releases) for availability. All profiles share the same report format and static-analysis boundaries, with profile-specific coverage.
+All profiles share the same report format and static-analysis boundaries, with profile-specific coverage. See the [SDK compatibility catalog](docs/sdk-compatibility.md) for reviewed evidence and exclusions. Static fixture coverage is not representative LevelPlay or CloudX game acceptance. Check [GitHub Releases](https://github.com/techdigga/easy-ads-integration-validator/releases) for availability.
 
 | Area | Coverage examples |
 | --- | --- |
@@ -46,7 +48,7 @@ Details: [MAX Unity profile](docs/max-unity-profile.md).
 
 ### Unity LevelPlay
 
-The LevelPlay profile supports Unity LevelPlay SDK `9.0.0+`.
+The LevelPlay profile inspects Unity LevelPlay integrations.
 
 ```bash
 easy-ads-validator scan /path/to/unity-project --mediation levelplay --profile levelplay-unity
@@ -58,7 +60,7 @@ Details: [LevelPlay Unity profile](docs/levelplay-unity-profile.md).
 
 ### CloudX
 
-The CloudX profile requires Unity wrapper `4.10.0` or newer. Reviewed wrapper semantics cover `4.10.0`, `4.12.0`, and `4.13.0`; other versions above the minimum retain compatibility-review guidance.
+The CloudX profile inspects Unity CloudX integrations; unreviewed wrapper evidence retains compatibility-review guidance.
 
 ```bash
 easy-ads-validator scan /path/to/unity-project --mediation cloudx --profile cloudx-unity
@@ -70,28 +72,19 @@ Details: [CloudX Unity profile](docs/cloudx-unity-profile.md).
 
 ## Supported Versions
 
-| Component | Default policy floor |
-| --- | --- |
-| .NET runtime | `8`, `9`, or `10` |
-| Unity editor evidence | `2022.3.62f2` or newer |
-| AppLovin MAX Unity plugin | `8.6.0` or newer |
-| External Dependency Manager for Unity | `1.2.185` or newer when MAX evidence is present |
-| Unity LevelPlay SDK | `9.0.0` or newer |
-| CloudX Unity wrapper | `4.10.0` or newer |
+The tool runs on .NET `8`, `9`, or `10`. Profile policy and review evidence:
 
-Minimum policy and explicitly reviewed Unity SDK versions are separate:
+<!-- compatibility:summary:start -->
+| Unity mediation SDK | Minimum SDK policy | Minimum Unity policy | Explicitly reviewed wrappers |
+| --- | --- | --- | --- |
+| MAX Unity | 8.6.0 | 2022.3.62f2 | 8.6.4, 8.6.5, 8.6.6, 8.6.7, 8.7.0 |
+| Unity LevelPlay | 9.0.0 | 2022.3.62f2 | 9.4.1, 9.5.0, 9.6.0 |
+| CloudX Unity | 4.10.0 | 2022.3.62f2 | 4.10.0, 4.12.0, 4.13.0 |
 
-| Mediation | Minimum supported | Explicitly reviewed versions |
-| --- | --- | --- |
-| AppLovin MAX | `8.6.0` | `8.6.4`, `8.6.5`, `8.6.6`, `8.6.7`, `8.7.0` |
-| Unity LevelPlay | `9.0.0` | `9.4.1`, `9.5.0`, `9.6.0` |
-| CloudX | `4.10.0` | `4.10.0`, `4.12.0`, `4.13.0` |
+Reviewed wrappers are discrete evidence sets, not continuous ranges or upper bounds. Meeting a policy floor does not certify later SDK behavior. Unity wrapper and native dependency versions are separate; unreviewed evidence retains uncertainty.
+<!-- compatibility:summary:end -->
 
-The reviewed sets are not continuous ranges or maximum supported versions.
-Meeting a minimum does not establish every later SDK's API semantics. Existing
-version-independent checks still apply; checks that require unreviewed behavior
-retain uncertainty. Unity wrapper versions are distinct from native dependency
-versions. See each profile above for version-specific evidence boundaries.
+See the [SDK compatibility catalog](docs/sdk-compatibility.md) for native references and exclusions.
 
 These are validator policy floors, not guarantees about every SDK/platform combination. Confirm compatibility in the official [MAX Unity documentation](https://developers.applovin.com/en/max/unity/overview/integration/), [LevelPlay Unity documentation](https://docs.unity.com/grow/levelplay/sdk/unity), and [CloudX Unity documentation](https://docs.cloudx.io/en/unity/integration).
 
@@ -115,17 +108,17 @@ The validator does not modify Unity projects automatically.
 
 ## Install
 
-Install .NET 8, .NET 9, or .NET 10, then install the CLI:
+NuGet tool installation requires a .NET SDK, not only a runtime. Install a .NET 8, .NET 9, or .NET 10 SDK, then install the CLI. See the [quickstart](docs/quickstart.md) for runtime and PATH troubleshooting.
 
 ```bash
-dotnet tool install --global EasyAdsIntegrationValidator --version 1.3.0
+dotnet tool install --global EasyAdsIntegrationValidator --version 1.4.0
 ```
 
 Verify, update, or remove it:
 
 ```bash
 easy-ads-validator --version
-dotnet tool update --global EasyAdsIntegrationValidator --version 1.3.0
+dotnet tool update --global EasyAdsIntegrationValidator --version 1.4.0
 dotnet tool uninstall --global EasyAdsIntegrationValidator
 ```
 
@@ -199,7 +192,7 @@ easy-ads-validator scan "$UNITY_PROJECT" --format json --report-detail compact -
 Install the optional MCP server at the same version:
 
 ```bash
-dotnet tool install --global EasyAdsIntegrationValidator.Mcp --version 1.3.0
+dotnet tool install --global EasyAdsIntegrationValidator.Mcp --version 1.4.0
 easy-ads-validator-mcp
 ```
 

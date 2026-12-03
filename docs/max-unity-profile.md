@@ -2,9 +2,9 @@
 
 The `max-unity` profile implements static MAX mediation checks. Default severities below are the rule defaults before policy overrides.
 
-Use AppLovin's official [MAX Unity integration guide](https://developers.applovin.com/en/max/unity/overview/integration/) for SDK installation and runtime integration. The default policy expects Unity `2022.3.62f2+`, MAX Unity plugin `8.6.0+`, and External Dependency Manager for Unity `1.2.185+`; local policy may raise thresholds, but the validator does not claim that every newer SDK/editor combination is compatible.
+Use AppLovin's official [MAX Unity integration guide](https://developers.applovin.com/en/max/unity/overview/integration/) for SDK installation and runtime integration. See the [SDK compatibility catalog](https://github.com/techdigga/easy-ads-integration-validator/blob/main/docs/sdk-compatibility.md) for policy floors and reviewed evidence; the validator does not claim that every newer SDK/editor combination is compatible.
 
-LevelPlay is a separate profile. See the [LevelPlay Unity profile](levelplay-unity-profile.md) for SDK `9.0.0+`, `LP001`-`LP040`, and LevelPlay adapter-matrix behavior.
+LevelPlay is a separate profile. See the [LevelPlay Unity profile](levelplay-unity-profile.md) for `LP001`-`LP040` and LevelPlay adapter-matrix behavior.
 
 Static-analysis limits apply to all rules: the scanner reads supported files present under the supplied Unity project root, including untracked or uncommitted files, and parses C# syntax without semantic compilation. It does not run Unity, mobile builds, SDKs, ad platforms, or device flows. Scan an intended copy of the project and review redaction before sharing reports.
 
@@ -14,10 +14,9 @@ Many MAX rules use the shared MAX SDK API reference. The reference is extracted 
 
 ## SDK Import And Version
 
-The policy minimum remains MAX Unity 8.6.0. See the
-[reviewed SDK versions](#reviewed-sdk-versions) for the
-8.6.4 through 8.7.0 package audit, native dependency boundaries, and Unity
-6000.5+ iOS guidance. Newer package review does not imply runtime verification.
+See the [reviewed SDK versions](#reviewed-sdk-versions) for discrete package
+references and native dependency boundaries. Package review does not imply
+runtime verification.
 
 | Rule | Check | Default severity | Static-analysis limits | Remediation pattern |
 | --- | --- | --- | --- | --- |
@@ -31,24 +30,30 @@ The policy minimum remains MAX Unity 8.6.0. See the
 
 ## Reviewed SDK Versions
 
-The minimum remains MAX Unity **8.6.0**. The compatibility refresh reviews
-8.6.4, 8.6.5, 8.6.6, 8.6.7 and 8.7.0 without raising that minimum. Version
-detection retains direct-import and committed UPM source support. Manifest-only
-UPM references do not establish the contents of a locally absent package.
-
-These additive checks target the 1.3.0 release candidate. Verification combines
-version-boundary fixtures and CLI/MCP
-report parity; it does not certify runtime compatibility. The available game
-scan used an older MAX SDK, not 8.7.0. Minimum policy and excluded ad formats are
-unchanged.
-
-| Unity plugin | Bundled Android SDK | Bundled iOS SDK | Dependency declarations |
+<!-- compatibility:profile-max:start -->
+| Unity mediation SDK | Minimum SDK policy | Minimum Unity policy | Explicitly reviewed wrappers |
 | --- | --- | --- | --- |
-| 8.6.4 | 13.6.3 | 13.6.3 | Maven and CocoaPods |
-| 8.6.5 | 13.6.4 | 13.6.4 | Maven and CocoaPods |
-| 8.6.6 | 13.6.4 | 13.6.4 | Maven, CocoaPods and alternative Swift package |
-| 8.6.7 | 13.7.0 | 13.7.0 | Maven, CocoaPods and alternative Swift package |
-| 8.7.0 | 13.7.0 | 13.7.0 | Maven, CocoaPods and alternative Swift package |
+| MAX Unity | 8.6.0 | 2022.3.62f2 | 8.6.4, 8.6.5, 8.6.6, 8.6.7, 8.7.0 |
+
+Reviewed wrappers are discrete evidence sets, not continuous ranges or upper bounds. Meeting a policy floor does not certify later SDK behavior. Unity wrapper and native dependency versions are separate; unreviewed evidence retains uncertainty.
+
+Selection: `--mediation max --profile max-unity`.
+
+Bundled native references are not resolved-library evidence or compatibility ranges. Android, CocoaPods and Swift declarations are distinct evidence sources.
+
+| Unity wrapper | Android native reference | iOS native reference |
+| --- | --- | --- |
+| 8.6.4 | 13.6.3 | 13.6.3 |
+| 8.6.5 | 13.6.4 | 13.6.4 |
+| 8.6.6 | 13.6.4 | 13.6.4 |
+| 8.6.7 | 13.7.0 | 13.7.0 |
+| 8.7.0 | 13.7.0 | 13.7.0 |
+<!-- compatibility:profile-max:end -->
+
+Version detection retains direct-import and committed UPM source support.
+Manifest-only UPM references do not establish the contents of a locally absent
+package. Version-boundary fixtures and CLI/MCP report parity do not certify
+runtime compatibility.
 
 These are bundled native versions, not an inferred resolution state or a list
 of all compatible native overrides. `MAX051` can warn when an exact observed

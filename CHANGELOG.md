@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.4.0
+
+### AI-Assisted Review
+
+- Added bounded MCP summary pages: three finding references by default, optional `limit` (1-20), `offset`, and `includeNextActions`. Totals, trust, limitations, and partial-scan status remain visible; follow `page.nextOffset` to retrieve further references.
+- Narrowed `get_rule_docs` to the selected rule and relevant context. Existing calls remain accepted, but consumers must no longer assume summary references contain every finding. Older servers retain their previous behavior; inspect the advertised tool schema.
+- Improved finding recommendations and official documentation links across MAX, LevelPlay, and CloudX, with specific callback, readiness, retry, privacy, and revenue guidance. Action previews use redacted remediation text; redaction remains heuristic, so review reports before sharing them.
+
+### Usability And Maintenance
+
+- Added a runtime-owned SDK compatibility catalog and synchronized public compatibility tables. Policy floors and explicitly reviewed wrapper versions remain distinct; no additional SDK compatibility is claimed by this release.
+- Simplified CLI/MCP installation and the install-to-rescan walkthrough, with balanced navigation for all three mediation profiles.
+- Reduced CloudX source-read scratch-buffer allocations through pass-local reuse without skipping source evidence. Synthetic measurements showed lower allocation, not an established scan-speed improvement.
+- Strengthened release metadata checks, release-note drafting, and provenance-checked documentation-only artifact refresh.
+
+CLI commands, the four read-only MCP tools, report schema 1.0, .NET 8/9/10 targets,
+and existing SDK minimums remain unchanged. No new ad formats or automatic fixes
+are included. More specific guidance can increase saved report sizes; smaller
+MCP previews are not a guarantee of billed-token savings. Validation remains
+static and read-only, without runtime, dashboard, generated-build or legal
+compliance certification. No representative LevelPlay or CloudX game acceptance
+or live Codex/Claude client acceptance was available for this release cycle;
+coverage uses existing static fixtures. Release availability is announced on
+[GitHub Releases](https://github.com/techdigga/easy-ads-integration-validator/releases).
+
 ## 1.3.0
 
 ### SDK Compatibility
