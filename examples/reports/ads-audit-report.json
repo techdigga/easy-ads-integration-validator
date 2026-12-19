@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "tool": "easy-ads-validator",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "profile": "max-unity",
   "project": {
     "rootPath": "sample-unity-project",
@@ -9,8 +9,8 @@
     "isUnityProject": true
   },
   "scan": {
-    "startedAt": "2026-07-19T12:17:22.433653+00:00",
-    "toolVersion": "1.4.0",
+    "startedAt": "2026-12-18T11:20:22.942827+00:00",
+    "toolVersion": "1.5.0",
     "profileId": "max-unity",
     "includePasses": false,
     "failOn": "fail",
@@ -20,15 +20,15 @@
     "summaryOnly": false
   },
   "summary": {
-    "passCount": 31,
+    "passCount": 34,
     "failCount": 0,
-    "warnCount": 7,
-    "unknownCount": 9,
+    "warnCount": 9,
+    "unknownCount": 4,
     "internalWarnCount": 0,
     "isPartial": false,
     "meetsFailureThreshold": false,
     "score": {
-      "value": 93,
+      "value": 96,
       "grade": "A",
       "categories": [
         {
@@ -61,81 +61,100 @@
         },
         {
           "category": "dependencies",
-          "passCount": 5,
-          "nonPassCount": 0,
+          "passCount": 4,
+          "nonPassCount": 1,
           "totalCount": 5,
-          "completionPercent": 100
+          "completionPercent": 80
         },
         {
           "category": "callbacks",
-          "passCount": 3,
-          "nonPassCount": 2,
+          "passCount": 4,
+          "nonPassCount": 1,
           "totalCount": 5,
-          "completionPercent": 60
+          "completionPercent": 80
         },
         {
           "category": "loading",
-          "passCount": 1,
-          "nonPassCount": 4,
+          "passCount": 2,
+          "nonPassCount": 3,
           "totalCount": 5,
-          "completionPercent": 20
+          "completionPercent": 40
         },
         {
           "category": "revenue",
-          "passCount": 1,
-          "nonPassCount": 3,
+          "passCount": 2,
+          "nonPassCount": 2,
           "totalCount": 4,
-          "completionPercent": 25
+          "completionPercent": 50
         },
         {
           "category": "productionsafety",
-          "passCount": 1,
-          "nonPassCount": 2,
+          "passCount": 2,
+          "nonPassCount": 1,
           "totalCount": 3,
-          "completionPercent": 33
+          "completionPercent": 66
         }
       ]
     },
     "triage": {
       "criticalIssueCount": 0,
       "highIssueCount": 2,
-      "manualReviewCount": 0,
-      "unknownCount": 9
+      "manualReviewCount": 1,
+      "unknownCount": 4
     }
   },
   "findings": [
     {
-      "id": "MAX081",
-      "title": "Revenue callback forwards to configured analytics sinks",
-      "category": "revenue",
+      "id": "MAX051",
+      "title": "Native dependencies are present for required networks",
+      "category": "dependencies",
       "status": "WARN",
       "severity": "high",
       "confidence": "medium",
-      "message": "Revenue callback exists but no configured analytics sink evidence was found.",
+      "message": "Native dependency evidence needs review; resolution evidence needs review for: Google AdMob, Meta, Mintegral, Pangle, Unity Ads, ironSource.",
       "evidence": [
         {
-          "filePath": "Assets/Scripts/AdsManager.cs",
-          "line": 20,
-          "column": 9,
+          "filePath": "Packages/com.applovin.mediation.ads/Mediation/Google/Editor/GoogleDependencies.xml",
+          "line": 3,
+          "column": null,
           "snippet": null,
-          "symbol": "MaxSdkCallbacks.Interstitial.OnAdRevenuePaidEvent"
+          "symbol": "google-admob"
         },
         {
-          "filePath": "Assets/Scripts/AdsManager.cs",
-          "line": 27,
-          "column": 9,
+          "filePath": "ProjectSettings/AndroidResolverDependencies.xml",
+          "line": 3,
+          "column": null,
           "snippet": null,
-          "symbol": "MaxSdkCallbacks.Rewarded.OnAdRevenuePaidEvent"
+          "symbol": "google-admob"
+        },
+        {
+          "filePath": "Packages/com.applovin.mediation.ads/Mediation/Facebook/Editor/FacebookDependencies.xml",
+          "line": 3,
+          "column": null,
+          "snippet": null,
+          "symbol": "meta"
         }
       ],
-      "remediation": "Forward MAX impression revenue to a configured analytics sink or update analyticsRevenueSinks policy.",
-      "docsUrl": null,
+      "remediation": "Run the resolver when appropriate and review adapter versions. Missing committed resolver output is allowed when libraries were resolved manually before build.",
+      "docsUrl": "https://developers.applovin.com/en/max/unity/preparing-mediated-networks/",
       "ruleVersion": "1.0.0",
       "evidenceSummary": {
-        "totalCount": 2,
-        "shownCount": 2,
-        "omittedCount": 0
-      }
+        "totalCount": 12,
+        "shownCount": 3,
+        "omittedCount": 9
+      },
+      "nextActions": [
+        {
+          "type": "check_dependency_resolution",
+          "priority": "medium",
+          "summary": "Run the resolver when appropriate and review adapter versions. Missing committed resolver output is allowed when libraries were resolved manually before build."
+        },
+        {
+          "type": "review_official_docs",
+          "priority": "medium",
+          "summary": "Read the linked official mediation documentation and compare the project configuration with the supported setup."
+        }
+      ]
     },
     {
       "id": "MAX032",
@@ -144,7 +163,7 @@
       "status": "WARN",
       "severity": "medium",
       "confidence": "medium",
-      "message": "InitializeSdk does not appear guarded by local initialization state.",
+      "message": "MAX request guards or state transitions are not fully proven.",
       "evidence": [
         {
           "filePath": "Assets/Scripts/AdsManager.cs",
@@ -154,14 +173,26 @@
           "symbol": "MaxSdk.InitializeSdk()"
         }
       ],
-      "remediation": "Guard MAX initialization so repeated lifecycle entry points cannot initialize the SDK more than once.",
-      "docsUrl": null,
+      "remediation": "Set request state before InitializeSdk. Keep a latch, or guard request/completed states and update them in the SDK callback.",
+      "docsUrl": "https://developers.applovin.com/en/max/unity/overview/integration/",
       "ruleVersion": "1.0.0",
       "evidenceSummary": {
         "totalCount": 1,
         "shownCount": 1,
         "omittedCount": 0
-      }
+      },
+      "nextActions": [
+        {
+          "type": "review_code_path",
+          "priority": "medium",
+          "summary": "Set request state before InitializeSdk. Keep a latch, or guard request/completed states and update them in the SDK callback."
+        },
+        {
+          "type": "review_official_docs",
+          "priority": "medium",
+          "summary": "Read the linked official mediation documentation and compare the project configuration with the supported setup."
+        }
+      ]
     },
     {
       "id": "MAX071",
@@ -170,76 +201,107 @@
       "status": "WARN",
       "severity": "medium",
       "confidence": "medium",
-      "message": "Load-failure callbacks exist but retry scheduling evidence was not found.",
+      "message": "Some fullscreen failure paths reload immediately or have unresolved scheduling/recovery.",
       "evidence": [
         {
           "filePath": "Assets/Scripts/AdsManager.cs",
           "line": 16,
           "column": 9,
           "snippet": null,
-          "symbol": "MaxSdkCallbacks.Interstitial.OnAdLoadFailedEvent"
+          "symbol": "MaxSdkCallbacks.Interstitial.OnAdLoadFailedEvent",
+          "role": "entry"
         },
         {
           "filePath": "Assets/Scripts/AdsManager.cs",
-          "line": 22,
+          "line": 17,
           "column": 9,
           "snippet": null,
-          "symbol": "MaxSdkCallbacks.Rewarded.OnAdLoadFailedEvent"
+          "symbol": "MaxSdkCallbacks.Interstitial.OnAdDisplayFailedEvent",
+          "role": "entry"
+        },
+        {
+          "filePath": "Assets/Scripts/AdsManager.cs",
+          "line": 46,
+          "column": 13,
+          "snippet": null,
+          "symbol": "MaxSdk.LoadInterstitial()",
+          "role": "terminal"
         }
       ],
-      "remediation": "Schedule bounded retries from failed load/display callbacks.",
-      "docsUrl": null,
+      "remediation": "Review each interstitial/rewarded failure path and schedule its matching load with a fixed delay or bounded backoff.",
+      "docsUrl": "https://developers.applovin.com/en/max/unity/overview/error-handling/",
       "ruleVersion": "1.0.0",
       "evidenceSummary": {
-        "totalCount": 2,
-        "shownCount": 2,
-        "omittedCount": 0
-      }
+        "totalCount": 6,
+        "shownCount": 3,
+        "omittedCount": 3
+      },
+      "nextActions": [
+        {
+          "type": "review_code_path",
+          "priority": "medium",
+          "summary": "Review each interstitial/rewarded failure path and schedule its matching load with a fixed delay or bounded backoff."
+        },
+        {
+          "type": "review_official_docs",
+          "priority": "medium",
+          "summary": "Read the linked official mediation documentation and compare the project configuration with the supported setup."
+        }
+      ]
     },
     {
-      "id": "MAX073",
-      "title": "Video ads reload after close or fail callbacks",
+      "id": "MAX072",
+      "title": "Retry delay appears exponential or bounded",
       "category": "loading",
       "status": "WARN",
       "severity": "medium",
       "confidence": "medium",
-      "message": "Video ad use exists but reload-after-close/fail evidence was not found.",
+      "message": "Some retry paths have immediate, unbounded, or unresolved delay values.",
       "evidence": [
         {
           "filePath": "Assets/Scripts/AdsManager.cs",
-          "line": 28,
+          "line": 16,
           "column": 9,
           "snippet": null,
-          "symbol": "MaxSdk.LoadInterstitial()",
-          "role": "context"
+          "symbol": "MaxSdkCallbacks.Interstitial.OnAdLoadFailedEvent",
+          "role": "entry"
         },
         {
           "filePath": "Assets/Scripts/AdsManager.cs",
-          "line": 29,
+          "line": 17,
           "column": 9,
           "snippet": null,
-          "symbol": "MaxSdk.LoadRewardedAd()",
-          "role": "context"
+          "symbol": "MaxSdkCallbacks.Interstitial.OnAdDisplayFailedEvent",
+          "role": "entry"
         },
         {
           "filePath": "Assets/Scripts/AdsManager.cs",
-          "line": 36,
+          "line": 46,
           "column": 13,
           "snippet": null,
-          "symbol": "MaxSdk.ShowInterstitial()",
-          "role": "context"
+          "symbol": "MaxSdk.LoadInterstitial()",
+          "role": "terminal"
         }
       ],
-      "remediation": "Reload interstitial and rewarded ads from hidden/closed and load/display failure callbacks.",
-      "docsUrl": null,
+      "remediation": "Apply a positive fixed delay or a finite cap to the value actually passed to the retry scheduler; unrelated caps do not establish this.",
+      "docsUrl": "https://developers.applovin.com/en/max/unity/overview/error-handling/",
       "ruleVersion": "1.0.0",
       "evidenceSummary": {
-        "totalCount": 3,
+        "totalCount": 6,
         "shownCount": 3,
-        "omittedCount": 0
+        "omittedCount": 3
       },
-      "unresolved": [
-        "No direct, scheduled, or terminal-named reload chain was proven from static C# evidence."
+      "nextActions": [
+        {
+          "type": "review_code_path",
+          "priority": "medium",
+          "summary": "Apply a positive fixed delay or a finite cap to the value actually passed to the retry scheduler; unrelated caps do not establish this."
+        },
+        {
+          "type": "review_official_docs",
+          "priority": "medium",
+          "summary": "Read the linked official mediation documentation and compare the project configuration with the supported setup."
+        }
       ]
     },
     {
@@ -253,20 +315,62 @@
       "evidence": [
         {
           "filePath": "Assets/Scripts/AdsManager.cs",
-          "line": 36,
+          "line": 38,
           "column": 13,
           "snippet": null,
           "symbol": "MaxSdk.ShowInterstitial()"
         }
       ],
       "remediation": "Pass placement/source names to MAX show calls, banner/MREC placement setters, or a connected show abstraction.",
-      "docsUrl": null,
+      "docsUrl": "https://developers.applovin.com/en/max/unity/overview/advanced-settings/",
       "ruleVersion": "1.0.0",
       "evidenceSummary": {
         "totalCount": 1,
         "shownCount": 1,
         "omittedCount": 0
-      }
+      },
+      "nextActions": [
+        {
+          "type": "review_code_path",
+          "priority": "medium",
+          "summary": "Pass placement/source names to MAX show calls, banner/MREC placement setters, or a connected show abstraction."
+        },
+        {
+          "type": "review_official_docs",
+          "priority": "medium",
+          "summary": "Read the linked official mediation documentation and compare the project configuration with the supported setup."
+        }
+      ]
+    },
+    {
+      "id": "MAX044",
+      "title": "Child-directed and age-related flags are considered",
+      "category": "consent",
+      "status": "WARN",
+      "severity": "low",
+      "confidence": "medium",
+      "message": "No age-related or child-directed flag evidence was found; review whether the app audience requires it.",
+      "evidence": [],
+      "remediation": "Review the app audience and configure the appropriate MAX/AppLovin or consent-provider age flags before initialization when required.",
+      "docsUrl": "https://developers.applovin.com/en/max/unity/overview/terms-and-privacy-policy-flow/",
+      "ruleVersion": "1.0.0",
+      "evidenceSummary": {
+        "totalCount": 0,
+        "shownCount": 0,
+        "omittedCount": 0
+      },
+      "nextActions": [
+        {
+          "type": "inspect_settings",
+          "priority": "medium",
+          "summary": "Review the app audience and configure the appropriate MAX/AppLovin or consent-provider age flags before initialization when required."
+        },
+        {
+          "type": "review_official_docs",
+          "priority": "medium",
+          "summary": "Read the linked official mediation documentation and compare the project configuration with the supported setup."
+        }
+      ]
     },
     {
       "id": "MAX074",
@@ -275,31 +379,53 @@
       "status": "WARN",
       "severity": "low",
       "confidence": "medium",
-      "message": "Ad load calls do not show obvious staging or delay.",
+      "message": "Initial ad-load timing is immediate, overlapping, or unresolved on the visible initialization paths.",
       "evidence": [
         {
           "filePath": "Assets/Scripts/AdsManager.cs",
-          "line": 28,
+          "line": 9,
           "column": 9,
           "snippet": null,
-          "symbol": "MaxSdk.LoadInterstitial()"
+          "symbol": "MaxSdkCallbacks.OnSdkInitializedEvent",
+          "role": "entry"
         },
         {
           "filePath": "Assets/Scripts/AdsManager.cs",
-          "line": 29,
+          "line": 30,
           "column": 9,
           "snippet": null,
-          "symbol": "MaxSdk.LoadRewardedAd()"
+          "symbol": "MaxSdk.LoadInterstitial()",
+          "role": "terminal"
+        },
+        {
+          "filePath": "Assets/Scripts/AdsManager.cs",
+          "line": 31,
+          "column": 9,
+          "snippet": null,
+          "symbol": "MaxSdk.LoadRewardedAd()",
+          "role": "terminal"
         }
       ],
-      "remediation": "Consider staging initial ad loads to reduce startup contention.",
-      "docsUrl": null,
+      "remediation": "Consider distinct fixed delays between initial ad types; keep failure recovery separate from startup staging.",
+      "docsUrl": "https://developers.applovin.com/en/max/unity/overview/error-handling/",
       "ruleVersion": "1.0.0",
       "evidenceSummary": {
-        "totalCount": 2,
-        "shownCount": 2,
+        "totalCount": 3,
+        "shownCount": 3,
         "omittedCount": 0
-      }
+      },
+      "nextActions": [
+        {
+          "type": "review_code_path",
+          "priority": "medium",
+          "summary": "Consider distinct fixed delays between initial ad types; keep failure recovery separate from startup staging."
+        },
+        {
+          "type": "review_official_docs",
+          "priority": "medium",
+          "summary": "Read the linked official mediation documentation and compare the project configuration with the supported setup."
+        }
+      ]
     },
     {
       "id": "MAX082",
@@ -308,38 +434,73 @@
       "status": "WARN",
       "severity": "low",
       "confidence": "medium",
-      "message": "Revenue payload evidence may be missing fields: network, precision.",
+      "message": "Unverified payload fields: revenue amount and network or ad unit.",
       "evidence": [
         {
           "filePath": "Assets/Scripts/AdsManager.cs",
-          "line": 20,
+          "line": 21,
           "column": 9,
           "snippet": null,
           "symbol": "MaxSdkCallbacks.Interstitial.OnAdRevenuePaidEvent"
         },
         {
           "filePath": "Assets/Scripts/AdsManager.cs",
-          "line": 27,
+          "line": 29,
           "column": 9,
           "snippet": null,
           "symbol": "MaxSdkCallbacks.Rewarded.OnAdRevenuePaidEvent"
-        },
-        {
-          "filePath": "Assets/Scripts/AdsManager.cs",
-          "line": 20,
-          "column": 9,
-          "snippet": null,
-          "symbol": "MaxSdkCallbacks.Interstitial.OnAdRevenuePaidEvent"
         }
       ],
-      "remediation": "Include revenue, network, ad unit, placement, and precision where available in analytics payloads.",
-      "docsUrl": null,
+      "remediation": "Send Revenue with network or unit ID. Precision is optional.",
+      "docsUrl": "https://developers.applovin.com/en/max/unity/overview/advanced-settings/",
       "ruleVersion": "1.0.0",
       "evidenceSummary": {
-        "totalCount": 4,
-        "shownCount": 3,
-        "omittedCount": 1
-      }
+        "totalCount": 2,
+        "shownCount": 2,
+        "omittedCount": 0
+      },
+      "nextActions": [
+        {
+          "type": "review_code_path",
+          "priority": "medium",
+          "summary": "Send Revenue with network or unit ID. Precision is optional."
+        },
+        {
+          "type": "review_official_docs",
+          "priority": "medium",
+          "summary": "Read the linked official mediation documentation and compare the project configuration with the supported setup."
+        }
+      ]
+    },
+    {
+      "id": "MAX090",
+      "title": "MAX Ad Review or quality service is configured",
+      "category": "productionsafety",
+      "status": "WARN",
+      "severity": "low",
+      "confidence": "medium",
+      "message": "No MAX ad quality or creative review evidence was found; this is a best-practice recommendation.",
+      "evidence": [],
+      "remediation": "Consider configuring MAX Ad Review, MAX Ad Quality, or an equivalent creative quality workflow.",
+      "docsUrl": "https://developers.applovin.com/en/max/unity/overview/integration/",
+      "ruleVersion": "1.0.0",
+      "evidenceSummary": {
+        "totalCount": 0,
+        "shownCount": 0,
+        "omittedCount": 0
+      },
+      "nextActions": [
+        {
+          "type": "review_code_path",
+          "priority": "medium",
+          "summary": "Consider configuring MAX Ad Review, MAX Ad Quality, or an equivalent creative quality workflow."
+        },
+        {
+          "type": "review_official_docs",
+          "priority": "medium",
+          "summary": "Read the linked official mediation documentation and compare the project configuration with the supported setup."
+        }
+      ]
     },
     {
       "id": "MAX006",
@@ -358,14 +519,26 @@
           "symbol": null
         }
       ],
-      "remediation": null,
-      "docsUrl": null,
+      "remediation": "Verify the MAX Unity plugin is installed through exactly one supported path and commit the relevant package or Assets evidence. This audit does not run Unity or a generated build.",
+      "docsUrl": "https://developers.applovin.com/en/max/unity/overview/integration/",
       "ruleVersion": "1.0.0",
       "evidenceSummary": {
         "totalCount": 1,
         "shownCount": 1,
         "omittedCount": 0
-      }
+      },
+      "nextActions": [
+        {
+          "type": "inspect_settings",
+          "priority": "medium",
+          "summary": "Verify the MAX Unity plugin is installed through exactly one supported path and commit the relevant package or Assets evidence. This audit does not run Unity or a generated build."
+        },
+        {
+          "type": "review_official_docs",
+          "priority": "medium",
+          "summary": "Read the linked official mediation documentation and compare the project configuration with the supported setup."
+        }
+      ]
     },
     {
       "id": "MAX011",
@@ -376,14 +549,26 @@
       "confidence": "low",
       "message": "Unity custom Gradle template toggle evidence is missing.",
       "evidence": [],
-      "remediation": null,
-      "docsUrl": null,
+      "remediation": "Review the Unity Player Settings and committed platform or resolver evidence for the target platform. Generated build output is outside this audit.",
+      "docsUrl": "https://developers.applovin.com/en/max/unity/overview/integration/",
       "ruleVersion": "1.0.0",
       "evidenceSummary": {
         "totalCount": 0,
         "shownCount": 0,
         "omittedCount": 0
-      }
+      },
+      "nextActions": [
+        {
+          "type": "inspect_settings",
+          "priority": "medium",
+          "summary": "Review the Unity Player Settings and committed platform or resolver evidence for the target platform. Generated build output is outside this audit."
+        },
+        {
+          "type": "review_official_docs",
+          "priority": "medium",
+          "summary": "Read the linked official mediation documentation and compare the project configuration with the supported setup."
+        }
+      ]
     },
     {
       "id": "MAX012",
@@ -394,14 +579,26 @@
       "confidence": "low",
       "message": "iOS deployment target setting was not found after checking Unity ProjectSettings, committed plist, and xcconfig evidence.",
       "evidence": [],
-      "remediation": null,
-      "docsUrl": null,
+      "remediation": "Review the Unity Player Settings and committed platform or resolver evidence for the target platform. Generated build output is outside this audit.",
+      "docsUrl": "https://developers.applovin.com/en/max/unity/overview/integration/",
       "ruleVersion": "1.0.0",
       "evidenceSummary": {
         "totalCount": 0,
         "shownCount": 0,
         "omittedCount": 0
-      }
+      },
+      "nextActions": [
+        {
+          "type": "inspect_settings",
+          "priority": "medium",
+          "summary": "Review the Unity Player Settings and committed platform or resolver evidence for the target platform. Generated build output is outside this audit."
+        },
+        {
+          "type": "review_official_docs",
+          "priority": "medium",
+          "summary": "Read the linked official mediation documentation and compare the project configuration with the supported setup."
+        }
+      ]
     },
     {
       "id": "MAX062",
@@ -412,104 +609,26 @@
       "confidence": "low",
       "message": "Banner/MREC use evidence is absent.",
       "evidence": [],
-      "remediation": null,
-      "docsUrl": null,
+      "remediation": "Review Banner and MREC loaded and load-failure callback subscriptions in the format setup path, using the installed plugin's respective format APIs. Do not infer fullscreen readiness or reload requirements for these formats; source evidence does not prove delivery.",
+      "docsUrl": "https://developers.applovin.com/en/max/unity/overview/error-handling/",
       "ruleVersion": "1.0.0",
       "evidenceSummary": {
         "totalCount": 0,
         "shownCount": 0,
         "omittedCount": 0
-      }
-    },
-    {
-      "id": "MAX063",
-      "title": "App open callbacks are wired when used",
-      "category": "callbacks",
-      "status": "UNKNOWN",
-      "severity": "medium",
-      "confidence": "low",
-      "message": "App open ad use evidence is absent.",
-      "evidence": [],
-      "remediation": null,
-      "docsUrl": null,
-      "ruleVersion": "1.0.0",
-      "evidenceSummary": {
-        "totalCount": 0,
-        "shownCount": 0,
-        "omittedCount": 0
-      }
-    },
-    {
-      "id": "MAX072",
-      "title": "Retry delay appears exponential or bounded",
-      "category": "loading",
-      "status": "UNKNOWN",
-      "severity": "medium",
-      "confidence": "low",
-      "message": "Retry scheduling evidence is absent.",
-      "evidence": [],
-      "remediation": null,
-      "docsUrl": null,
-      "ruleVersion": "1.0.0",
-      "evidenceSummary": {
-        "totalCount": 0,
-        "shownCount": 0,
-        "omittedCount": 0
-      }
-    },
-    {
-      "id": "MAX044",
-      "title": "Child-directed and age-related flags are considered",
-      "category": "consent",
-      "status": "UNKNOWN",
-      "severity": "low",
-      "confidence": "low",
-      "message": "Age-related privacy flag evidence was not found and is not required by default policy.",
-      "evidence": [],
-      "remediation": null,
-      "docsUrl": null,
-      "ruleVersion": "1.0.0",
-      "evidenceSummary": {
-        "totalCount": 0,
-        "shownCount": 0,
-        "omittedCount": 0
-      }
-    },
-    {
-      "id": "MAX090",
-      "title": "MAX Ad Review or quality service is configured",
-      "category": "productionsafety",
-      "status": "UNKNOWN",
-      "severity": "low",
-      "confidence": "low",
-      "message": "Ad quality service evidence was not found and is not required by default policy.",
-      "evidence": [],
-      "remediation": null,
-      "docsUrl": null,
-      "ruleVersion": "1.0.0",
-      "evidenceSummary": {
-        "totalCount": 0,
-        "shownCount": 0,
-        "omittedCount": 0
-      }
-    },
-    {
-      "id": "MAX091",
-      "title": "Creative Debugger is not disabled unexpectedly",
-      "category": "productionsafety",
-      "status": "UNKNOWN",
-      "severity": "low",
-      "confidence": "low",
-      "message": "Creative Debugger configuration evidence is absent.",
-      "evidence": [],
-      "remediation": null,
-      "docsUrl": null,
-      "ruleVersion": "1.0.0",
-      "evidenceSummary": {
-        "totalCount": 0,
-        "shownCount": 0,
-        "omittedCount": 0
-      }
+      },
+      "nextActions": [
+        {
+          "type": "review_code_path",
+          "priority": "medium",
+          "summary": "Review Banner and MREC loaded and load-failure callback subscriptions in the format setup path, using the installed plugin's respective format APIs. Do not infer fullscreen readiness or reload requ..."
+        },
+        {
+          "type": "review_official_docs",
+          "priority": "medium",
+          "summary": "Read the linked official mediation documentation and compare the project configuration with the supported setup."
+        }
+      ]
     }
   ],
   "diagnostics": [],
@@ -523,11 +642,18 @@
         "id": "google-admob",
         "displayName": "Google AdMob",
         "installed": true,
-        "adapterEvidenceFound": false,
-        "dependencyXmlFound": false,
+        "adapterEvidenceFound": true,
+        "dependencyXmlFound": true,
         "androidResolverEvidenceFound": true,
         "status": "resolved",
         "evidence": [
+          {
+            "filePath": "Packages/com.applovin.mediation.ads/Mediation/Google/Editor/GoogleDependencies.xml",
+            "line": 3,
+            "column": null,
+            "snippet": null,
+            "symbol": "google-admob"
+          },
           {
             "filePath": "ProjectSettings/AndroidResolverDependencies.xml",
             "line": 3,
@@ -537,8 +663,8 @@
           }
         ],
         "evidenceSummary": {
-          "totalCount": 1,
-          "shownCount": 1,
+          "totalCount": 2,
+          "shownCount": 2,
           "omittedCount": 0
         },
         "androidVersions": [
@@ -551,6 +677,13 @@
             "version": "23.6.0.0",
             "evidence": [
               {
+                "filePath": "Packages/com.applovin.mediation.ads/Mediation/Google/Editor/GoogleDependencies.xml",
+                "line": 3,
+                "column": null,
+                "snippet": null,
+                "symbol": "google-admob"
+              },
+              {
                 "filePath": "ProjectSettings/AndroidResolverDependencies.xml",
                 "line": 3,
                 "column": null,
@@ -559,126 +692,406 @@
               }
             ],
             "evidenceSummary": {
-              "totalCount": 1,
-              "shownCount": 1,
+              "totalCount": 2,
+              "shownCount": 2,
               "omittedCount": 0
             }
           }
         ],
         "iosVersionEvidence": [],
+        "required": true,
+        "iosDependencyEvidenceFound": false,
+        "hasCompatibilityConflict": false,
         "androidAdapterVersion": "23.6.0.0",
         "iosAdapterVersion": null
       },
       {
         "id": "meta",
         "displayName": "Meta",
-        "installed": false,
-        "adapterEvidenceFound": false,
-        "dependencyXmlFound": false,
-        "androidResolverEvidenceFound": false,
-        "status": "missing",
-        "evidence": [],
+        "installed": true,
+        "adapterEvidenceFound": true,
+        "dependencyXmlFound": true,
+        "androidResolverEvidenceFound": true,
+        "status": "resolved",
+        "evidence": [
+          {
+            "filePath": "Packages/com.applovin.mediation.ads/Mediation/Facebook/Editor/FacebookDependencies.xml",
+            "line": 3,
+            "column": null,
+            "snippet": null,
+            "symbol": "meta"
+          },
+          {
+            "filePath": "ProjectSettings/AndroidResolverDependencies.xml",
+            "line": 4,
+            "column": null,
+            "snippet": null,
+            "symbol": "meta"
+          }
+        ],
         "evidenceSummary": {
-          "totalCount": 0,
-          "shownCount": 0,
+          "totalCount": 2,
+          "shownCount": 2,
           "omittedCount": 0
         },
-        "androidVersions": [],
+        "androidVersions": [
+          "6.18.0.1"
+        ],
         "iosVersions": [],
         "hasVersionMismatch": false,
-        "androidVersionEvidence": [],
+        "androidVersionEvidence": [
+          {
+            "version": "6.18.0.1",
+            "evidence": [
+              {
+                "filePath": "Packages/com.applovin.mediation.ads/Mediation/Facebook/Editor/FacebookDependencies.xml",
+                "line": 3,
+                "column": null,
+                "snippet": null,
+                "symbol": "meta"
+              },
+              {
+                "filePath": "ProjectSettings/AndroidResolverDependencies.xml",
+                "line": 4,
+                "column": null,
+                "snippet": null,
+                "symbol": "meta"
+              }
+            ],
+            "evidenceSummary": {
+              "totalCount": 2,
+              "shownCount": 2,
+              "omittedCount": 0
+            }
+          }
+        ],
         "iosVersionEvidence": [],
-        "androidAdapterVersion": null,
+        "required": true,
+        "iosDependencyEvidenceFound": false,
+        "hasCompatibilityConflict": false,
+        "androidAdapterVersion": "6.18.0.1",
         "iosAdapterVersion": null
       },
       {
         "id": "mintegral",
         "displayName": "Mintegral",
-        "installed": false,
-        "adapterEvidenceFound": false,
-        "dependencyXmlFound": false,
-        "androidResolverEvidenceFound": false,
-        "status": "missing",
-        "evidence": [],
+        "installed": true,
+        "adapterEvidenceFound": true,
+        "dependencyXmlFound": true,
+        "androidResolverEvidenceFound": true,
+        "status": "resolved",
+        "evidence": [
+          {
+            "filePath": "Packages/com.applovin.mediation.ads/Mediation/Mintegral/Editor/MintegralDependencies.xml",
+            "line": 3,
+            "column": null,
+            "snippet": null,
+            "symbol": "mintegral"
+          },
+          {
+            "filePath": "ProjectSettings/AndroidResolverDependencies.xml",
+            "line": 5,
+            "column": null,
+            "snippet": null,
+            "symbol": "mintegral"
+          }
+        ],
         "evidenceSummary": {
-          "totalCount": 0,
-          "shownCount": 0,
+          "totalCount": 2,
+          "shownCount": 2,
           "omittedCount": 0
         },
-        "androidVersions": [],
+        "androidVersions": [
+          "16.8.71.0"
+        ],
         "iosVersions": [],
         "hasVersionMismatch": false,
-        "androidVersionEvidence": [],
+        "androidVersionEvidence": [
+          {
+            "version": "16.8.71.0",
+            "evidence": [
+              {
+                "filePath": "Packages/com.applovin.mediation.ads/Mediation/Mintegral/Editor/MintegralDependencies.xml",
+                "line": 3,
+                "column": null,
+                "snippet": null,
+                "symbol": "mintegral"
+              },
+              {
+                "filePath": "ProjectSettings/AndroidResolverDependencies.xml",
+                "line": 5,
+                "column": null,
+                "snippet": null,
+                "symbol": "mintegral"
+              }
+            ],
+            "evidenceSummary": {
+              "totalCount": 2,
+              "shownCount": 2,
+              "omittedCount": 0
+            }
+          }
+        ],
         "iosVersionEvidence": [],
-        "androidAdapterVersion": null,
+        "required": true,
+        "iosDependencyEvidenceFound": false,
+        "hasCompatibilityConflict": false,
+        "androidAdapterVersion": "16.8.71.0",
         "iosAdapterVersion": null
       },
       {
         "id": "pangle",
         "displayName": "Pangle",
-        "installed": false,
-        "adapterEvidenceFound": false,
-        "dependencyXmlFound": false,
-        "androidResolverEvidenceFound": false,
-        "status": "missing",
-        "evidence": [],
+        "installed": true,
+        "adapterEvidenceFound": true,
+        "dependencyXmlFound": true,
+        "androidResolverEvidenceFound": true,
+        "status": "resolved",
+        "evidence": [
+          {
+            "filePath": "Packages/com.applovin.mediation.ads/Mediation/ByteDance/Editor/ByteDanceDependencies.xml",
+            "line": 3,
+            "column": null,
+            "snippet": null,
+            "symbol": "pangle"
+          },
+          {
+            "filePath": "ProjectSettings/AndroidResolverDependencies.xml",
+            "line": 6,
+            "column": null,
+            "snippet": null,
+            "symbol": "pangle"
+          }
+        ],
         "evidenceSummary": {
-          "totalCount": 0,
-          "shownCount": 0,
+          "totalCount": 2,
+          "shownCount": 2,
           "omittedCount": 0
         },
-        "androidVersions": [],
+        "androidVersions": [
+          "6.1.0.0"
+        ],
         "iosVersions": [],
         "hasVersionMismatch": false,
-        "androidVersionEvidence": [],
+        "androidVersionEvidence": [
+          {
+            "version": "6.1.0.0",
+            "evidence": [
+              {
+                "filePath": "Packages/com.applovin.mediation.ads/Mediation/ByteDance/Editor/ByteDanceDependencies.xml",
+                "line": 3,
+                "column": null,
+                "snippet": null,
+                "symbol": "pangle"
+              },
+              {
+                "filePath": "ProjectSettings/AndroidResolverDependencies.xml",
+                "line": 6,
+                "column": null,
+                "snippet": null,
+                "symbol": "pangle"
+              }
+            ],
+            "evidenceSummary": {
+              "totalCount": 2,
+              "shownCount": 2,
+              "omittedCount": 0
+            }
+          }
+        ],
         "iosVersionEvidence": [],
-        "androidAdapterVersion": null,
+        "required": true,
+        "iosDependencyEvidenceFound": false,
+        "hasCompatibilityConflict": false,
+        "androidAdapterVersion": "6.1.0.0",
         "iosAdapterVersion": null
       },
       {
         "id": "unity-ads",
         "displayName": "Unity Ads",
-        "installed": false,
-        "adapterEvidenceFound": false,
-        "dependencyXmlFound": false,
-        "androidResolverEvidenceFound": false,
-        "status": "missing",
-        "evidence": [],
+        "installed": true,
+        "adapterEvidenceFound": true,
+        "dependencyXmlFound": true,
+        "androidResolverEvidenceFound": true,
+        "status": "resolved",
+        "evidence": [
+          {
+            "filePath": "Packages/com.applovin.mediation.ads/Mediation/UnityAds/Editor/UnityAdsDependencies.xml",
+            "line": 3,
+            "column": null,
+            "snippet": null,
+            "symbol": "unity-ads"
+          },
+          {
+            "filePath": "ProjectSettings/AndroidResolverDependencies.xml",
+            "line": 7,
+            "column": null,
+            "snippet": null,
+            "symbol": "unity-ads"
+          }
+        ],
         "evidenceSummary": {
-          "totalCount": 0,
-          "shownCount": 0,
+          "totalCount": 2,
+          "shownCount": 2,
           "omittedCount": 0
         },
-        "androidVersions": [],
+        "androidVersions": [
+          "4.13.0.0"
+        ],
         "iosVersions": [],
         "hasVersionMismatch": false,
-        "androidVersionEvidence": [],
+        "androidVersionEvidence": [
+          {
+            "version": "4.13.0.0",
+            "evidence": [
+              {
+                "filePath": "Packages/com.applovin.mediation.ads/Mediation/UnityAds/Editor/UnityAdsDependencies.xml",
+                "line": 3,
+                "column": null,
+                "snippet": null,
+                "symbol": "unity-ads"
+              },
+              {
+                "filePath": "ProjectSettings/AndroidResolverDependencies.xml",
+                "line": 7,
+                "column": null,
+                "snippet": null,
+                "symbol": "unity-ads"
+              }
+            ],
+            "evidenceSummary": {
+              "totalCount": 2,
+              "shownCount": 2,
+              "omittedCount": 0
+            }
+          }
+        ],
         "iosVersionEvidence": [],
-        "androidAdapterVersion": null,
+        "required": true,
+        "iosDependencyEvidenceFound": false,
+        "hasCompatibilityConflict": false,
+        "androidAdapterVersion": "4.13.0.0",
         "iosAdapterVersion": null
       },
       {
         "id": "ironsource",
         "displayName": "ironSource",
-        "installed": false,
-        "adapterEvidenceFound": false,
-        "dependencyXmlFound": false,
-        "androidResolverEvidenceFound": false,
-        "status": "missing",
-        "evidence": [],
+        "installed": true,
+        "adapterEvidenceFound": true,
+        "dependencyXmlFound": true,
+        "androidResolverEvidenceFound": true,
+        "status": "resolved",
+        "evidence": [
+          {
+            "filePath": "Packages/com.applovin.mediation.ads/Mediation/IronSource/Editor/IronSourceDependencies.xml",
+            "line": 3,
+            "column": null,
+            "snippet": null,
+            "symbol": "ironsource"
+          },
+          {
+            "filePath": "ProjectSettings/AndroidResolverDependencies.xml",
+            "line": 8,
+            "column": null,
+            "snippet": null,
+            "symbol": "ironsource"
+          }
+        ],
         "evidenceSummary": {
-          "totalCount": 0,
-          "shownCount": 0,
+          "totalCount": 2,
+          "shownCount": 2,
           "omittedCount": 0
         },
-        "androidVersions": [],
+        "androidVersions": [
+          "8.4.0.0"
+        ],
         "iosVersions": [],
         "hasVersionMismatch": false,
-        "androidVersionEvidence": [],
+        "androidVersionEvidence": [
+          {
+            "version": "8.4.0.0",
+            "evidence": [
+              {
+                "filePath": "Packages/com.applovin.mediation.ads/Mediation/IronSource/Editor/IronSourceDependencies.xml",
+                "line": 3,
+                "column": null,
+                "snippet": null,
+                "symbol": "ironsource"
+              },
+              {
+                "filePath": "ProjectSettings/AndroidResolverDependencies.xml",
+                "line": 8,
+                "column": null,
+                "snippet": null,
+                "symbol": "ironsource"
+              }
+            ],
+            "evidenceSummary": {
+              "totalCount": 2,
+              "shownCount": 2,
+              "omittedCount": 0
+            }
+          }
+        ],
         "iosVersionEvidence": [],
-        "androidAdapterVersion": null,
+        "required": true,
+        "iosDependencyEvidenceFound": false,
+        "hasCompatibilityConflict": false,
+        "androidAdapterVersion": "8.4.0.0",
         "iosAdapterVersion": null
       }
     ]
+  },
+  "analyticsInventory": {
+    "detectedSdks": []
+  },
+  "performance": {
+    "totalDurationMs": 274,
+    "phases": [
+      {
+        "name": "project",
+        "durationMs": 0
+      },
+      {
+        "name": "profile",
+        "durationMs": 0
+      },
+      {
+        "name": "policy",
+        "durationMs": 9
+      },
+      {
+        "name": "unity",
+        "durationMs": 35
+      },
+      {
+        "name": "index",
+        "durationMs": 91
+      },
+      {
+        "name": "evidence",
+        "durationMs": 27
+      },
+      {
+        "name": "rules",
+        "durationMs": 109
+      },
+      {
+        "name": "report",
+        "durationMs": 0
+      }
+    ],
+    "claimedFileCount": 8,
+    "skippedPathCount": 0,
+    "diagnosticCount": 0,
+    "isPartial": false,
+    "claimedFileBytes": 4209
+  },
+  "trust": {
+    "scannerOutput": "trusted_scanner_output",
+    "projectEvidence": "untrusted_project_content",
+    "agentActions": "advisory_read_only",
+    "projectWritesAllowed": false,
+    "networkAccessAllowed": false
   }
 }

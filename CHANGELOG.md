@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.5.0
+
+### More Accurate Unity Audits
+
+- MAX checks distinguish SDK calls from similarly named game methods. Ad-unit checks follow supported local assignments, configuration values and helpers.
+- Improved tracing of initialization, readiness, callbacks, retries and reloads through wrappers, event listeners and scheduled calls. Unresolved paths still need review.
+- MAX recognizes versioned EDM installation manifests without mistaking resolved adapter versions for the resolver version.
+- Consent and age checks use attributable calls. ATT and debug checks distinguish excluded branches from runtime gates and unresolved references.
+- Revenue checks bind Firebase, AppsFlyer and Adjust fields to individual submissions. MAX revenue precision is optional and cannot replace the amount.
+- Reduced misleading analytics SDK matches in MAX and LevelPlay. Compact reports deduplicate evidence and prioritize trace endpoints. MCP role queries flag evidence omitted from the saved report.
+
+### Distribution
+
+- Updated JSON dependencies for the MCP server. Use a serviced .NET 10 runtime (10.0.16 or later in the 10.0 line). NuGet tools retain .NET 8 and 9 compatibility assets; those runtime lines are out of Microsoft support. Self-contained CLI archives now target .NET 10.
+- CLI commands, the four read-only MCP tools, report schema 1.0, mediation SDK baselines and supported ad formats are unchanged.
+
+This release was checked against a representative MAX game and static fixtures.
+LevelPlay and CloudX coverage is fixture-based. Static evidence does not verify
+generated builds, runtime execution, analytics delivery or legal compliance.
+
 ## 1.4.0
 
 ### AI-Assisted Review

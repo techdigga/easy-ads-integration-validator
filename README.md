@@ -108,17 +108,17 @@ The validator does not modify Unity projects automatically.
 
 ## Install
 
-NuGet tool installation requires a .NET SDK, not only a runtime. Install a .NET 8, .NET 9, or .NET 10 SDK, then install the CLI. See the [quickstart](docs/quickstart.md) for runtime and PATH troubleshooting.
+NuGet tool installation requires a .NET SDK, not only a runtime. Use the .NET 10 SDK with runtime 10.0.16 or a later 10.0 patch. The tools retain .NET 8 and 9 compatibility assets, but those runtimes are [out of Microsoft support](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core). See the [quickstart](docs/quickstart.md) for runtime and PATH troubleshooting.
 
 ```bash
-dotnet tool install --global EasyAdsIntegrationValidator --version 1.4.0
+dotnet tool install --global EasyAdsIntegrationValidator --version 1.5.0
 ```
 
 Verify, update, or remove it:
 
 ```bash
 easy-ads-validator --version
-dotnet tool update --global EasyAdsIntegrationValidator --version 1.4.0
+dotnet tool update --global EasyAdsIntegrationValidator --version 1.5.0
 dotnet tool uninstall --global EasyAdsIntegrationValidator
 ```
 
@@ -192,7 +192,7 @@ easy-ads-validator scan "$UNITY_PROJECT" --format json --report-detail compact -
 Install the optional MCP server at the same version:
 
 ```bash
-dotnet tool install --global EasyAdsIntegrationValidator.Mcp --version 1.4.0
+dotnet tool install --global EasyAdsIntegrationValidator.Mcp --version 1.5.0
 easy-ads-validator-mcp
 ```
 

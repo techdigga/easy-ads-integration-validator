@@ -18,9 +18,9 @@ Run the appropriate command in macOS Terminal or Windows PowerShell:
 
 ```text
 # First installation
-dotnet tool install --global EasyAdsIntegrationValidator --version 1.4.0
+dotnet tool install --global EasyAdsIntegrationValidator --version 1.5.0
 # Or update an existing installation
-dotnet tool update --global EasyAdsIntegrationValidator --version 1.4.0
+dotnet tool update --global EasyAdsIntegrationValidator --version 1.5.0
 # Verify
 easy-ads-validator --version
 ```

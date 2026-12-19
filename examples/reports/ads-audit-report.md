@@ -1,38 +1,54 @@
 # Easy Ads Integration Validator Report
 
-Illustrative report for the documented package version, not release acceptance evidence.
-
 Profile: `max-unity`
 Project: `valid-max-basic`
 
 ## Readiness
 
 Failure threshold (--fail-on `fail`): `PASS`
-Score: `93/100` Grade: `A`
+Score: `96/100` Grade: `A`
 Strong shape. Keep an eye on manual-review and unknown items before release.
 Focus first on Critical and High Fail findings. Warn and Unknown items are static-analysis review prompts, not runtime proof.
 
-- Pass: 31
+- Pass: 34
 - Fail: 0
-- Warn: 7
-- Unknown: 9
+- Warn: 9
+- Unknown: 4
 - Internal warnings: 0
 - Partial: False
 - 🔴 Critical issues: 0
 - 🟠 High issues: 2
-- Needs Review: 0
-- ❔ Unknown / static limits: 9
+- Needs Review: 1
+- ❔ Unknown / static limits: 4
 
 Category progress:
 - Sdk Import: 4/5 pass (80%)
 - Platform Settings: 4/6 pass (66%)
 - Initialization: 7/8 pass (87%)
 - Consent: 5/6 pass (83%)
-- Dependencies: 5/5 pass (100%)
-- Callbacks: 3/5 pass (60%)
-- Loading: 1/5 pass (20%)
-- Revenue: 1/4 pass (25%)
-- Production Safety: 1/3 pass (33%)
+- Dependencies: 4/5 pass (80%)
+- Callbacks: 4/5 pass (80%)
+- Loading: 2/5 pass (40%)
+- Revenue: 2/4 pass (50%)
+- Production Safety: 2/3 pass (66%)
+
+## Performance
+
+- Total duration: `274 ms`
+- Claimed files: `8`
+- Claimed file bytes: `4209`
+- Skipped paths: `0`
+- Diagnostics: `0`
+- Partial: `False`
+- Phase durations:
+  - project: `0 ms`
+  - profile: `0 ms`
+  - policy: `9 ms`
+  - unity: `35 ms`
+  - index: `91 ms`
+  - evidence: `27 ms`
+  - rules: `109 ms`
+  - report: `0 ms`
 
 ## Ad Network Matrix
 
@@ -41,18 +57,18 @@ Mediation: `max-unity`
 | Network | Installed | Android | iOS | Resolution |
 | --- | --- | --- | --- | --- |
 | Google AdMob | yes | 23.6.0.0 | unknown | needs iOS evidence |
-| Meta | no | unknown | unknown | missing |
-| Mintegral | no | unknown | unknown | missing |
-| Pangle | no | unknown | unknown | missing |
-| Unity Ads | no | unknown | unknown | missing |
-| ironSource | no | unknown | unknown | missing |
+| Meta | yes | 6.18.0.1 | unknown | needs iOS evidence |
+| Mintegral | yes | 16.8.71.0 | unknown | needs iOS evidence |
+| Pangle | yes | 6.1.0.0 | unknown | needs iOS evidence |
+| Unity Ads | yes | 4.13.0.0 | unknown | needs iOS evidence |
+| ironSource | yes | 8.4.0.0 | unknown | needs iOS evidence |
 
 ## Scan Metadata
 
 - Tool: `easy-ads-validator`
-- Version: `1.4.0`
+- Version: `1.5.0`
 - Schema: `1.0`
-- Started at: `2026-07-19T12:17:22.4336530+00:00`
+- Started at: `2026-12-18T11:20:22.9428270+00:00`
 - Project root: `sample-unity-project`
 - Unity project: `True`
 - Include passes: `False`
@@ -61,8 +77,8 @@ Mediation: `max-unity`
 ## Displayed Counts By Severity
 
 - Info: 0
-- Low: 6
-- Medium: 8
+- Low: 5
+- Medium: 6
 - High: 2
 - Critical: 0
 
@@ -70,25 +86,35 @@ Mediation: `max-unity`
 
 - Pass: 0
 - Fail: 0
-- Warn: 7
-- Unknown: 9
+- Warn: 9
+- Unknown: 4
 - InternalWarn: 0
 
-## Warnings 🟡 - Worth Re-checking
+## Manual Review 🟠 - Needs Review
 
-### MAX081: Revenue callback forwards to configured analytics sinks
+### MAX051: Native dependencies are present for required networks
 
 Status: ⚠️ `Warn` Severity: 🟠 `High` Confidence: `Medium`
 
-Category: `Revenue`
+Category: `Dependencies`
 
-Revenue callback exists but no configured analytics sink evidence was found.
+Native dependency evidence needs review; resolution evidence needs review for: Google AdMob, Meta, Mintegral, Pangle, Unity Ads, ironSource.
 
 Evidence:
-- `Assets/Scripts/AdsManager.cs:20`
-- `Assets/Scripts/AdsManager.cs:27`
+- `Packages/com.applovin.mediation.ads/Mediation/Google/Editor/GoogleDependencies.xml:3`
+- `ProjectSettings/AndroidResolverDependencies.xml:3`
+- `Packages/com.applovin.mediation.ads/Mediation/Facebook/Editor/FacebookDependencies.xml:3`
+- 9 more evidence item(s) omitted. Use `--report-detail full` for complete evidence.
 
-Remediation: Forward MAX impression revenue to a configured analytics sink or update analyticsRevenueSinks policy.
+Next actions:
+- `check_dependency_resolution` (medium): Run the resolver when appropriate and review adapter versions. Missing committed resolver output is allowed when libraries were resolved manually before build.
+- `review_official_docs` (medium): Read the linked official mediation documentation and compare the project configuration with the supported setup.
+
+Remediation: Run the resolver when appropriate and review adapter versions. Missing committed resolver output is allowed when libraries were resolved manually before build.
+
+Official documentation: [https://developers.applovin.com/en/max/unity/preparing-mediated-networks/](https://developers.applovin.com/en/max/unity/preparing-mediated-networks/)
+
+## Warnings 🟡 - Worth Re-checking
 
 ### MAX032: MAX initialization is guarded
 
@@ -96,12 +122,18 @@ Status: ⚠️ `Warn` Severity: 🟡 `Medium` Confidence: `Medium`
 
 Category: `Initialization`
 
-InitializeSdk does not appear guarded by local initialization state.
+MAX request guards or state transitions are not fully proven.
 
 Evidence:
 - `Assets/Scripts/AdsManager.cs:10`
 
-Remediation: Guard MAX initialization so repeated lifecycle entry points cannot initialize the SDK more than once.
+Next actions:
+- `review_code_path` (medium): Set request state before InitializeSdk. Keep a latch, or guard request/completed states and update them in the SDK callback.
+- `review_official_docs` (medium): Read the linked official mediation documentation and compare the project configuration with the supported setup.
+
+Remediation: Set request state before InitializeSdk. Keep a latch, or guard request/completed states and update them in the SDK callback.
+
+Official documentation: [https://developers.applovin.com/en/max/unity/overview/integration/](https://developers.applovin.com/en/max/unity/overview/integration/)
 
 ### MAX071: Retry system exists for failed loads
 
@@ -109,31 +141,43 @@ Status: ⚠️ `Warn` Severity: 🟡 `Medium` Confidence: `Medium`
 
 Category: `Loading`
 
-Load-failure callbacks exist but retry scheduling evidence was not found.
+Some fullscreen failure paths reload immediately or have unresolved scheduling/recovery.
 
 Evidence:
-- `Assets/Scripts/AdsManager.cs:16`
-- `Assets/Scripts/AdsManager.cs:22`
+- `entry` `Assets/Scripts/AdsManager.cs:16`
+- `entry` `Assets/Scripts/AdsManager.cs:17`
+- `terminal` `Assets/Scripts/AdsManager.cs:46`
+- 3 more evidence item(s) omitted. Use `--report-detail full` for complete evidence.
 
-Remediation: Schedule bounded retries from failed load/display callbacks.
+Next actions:
+- `review_code_path` (medium): Review each interstitial/rewarded failure path and schedule its matching load with a fixed delay or bounded backoff.
+- `review_official_docs` (medium): Read the linked official mediation documentation and compare the project configuration with the supported setup.
 
-### MAX073: Video ads reload after close or fail callbacks
+Remediation: Review each interstitial/rewarded failure path and schedule its matching load with a fixed delay or bounded backoff.
+
+Official documentation: [https://developers.applovin.com/en/max/unity/overview/error-handling/](https://developers.applovin.com/en/max/unity/overview/error-handling/)
+
+### MAX072: Retry delay appears exponential or bounded
 
 Status: ⚠️ `Warn` Severity: 🟡 `Medium` Confidence: `Medium`
 
 Category: `Loading`
 
-Video ad use exists but reload-after-close/fail evidence was not found.
+Some retry paths have immediate, unbounded, or unresolved delay values.
 
 Evidence:
-- `context` `Assets/Scripts/AdsManager.cs:28`
-- `context` `Assets/Scripts/AdsManager.cs:29`
-- `context` `Assets/Scripts/AdsManager.cs:36`
+- `entry` `Assets/Scripts/AdsManager.cs:16`
+- `entry` `Assets/Scripts/AdsManager.cs:17`
+- `terminal` `Assets/Scripts/AdsManager.cs:46`
+- 3 more evidence item(s) omitted. Use `--report-detail full` for complete evidence.
 
-Unresolved:
-- No direct, scheduled, or terminal-named reload chain was proven from static C# evidence.
+Next actions:
+- `review_code_path` (medium): Apply a positive fixed delay or a finite cap to the value actually passed to the retry scheduler; unrelated caps do not establish this.
+- `review_official_docs` (medium): Read the linked official mediation documentation and compare the project configuration with the supported setup.
 
-Remediation: Reload interstitial and rewarded ads from hidden/closed and load/display failure callbacks.
+Remediation: Apply a positive fixed delay or a finite cap to the value actually passed to the retry scheduler; unrelated caps do not establish this.
+
+Official documentation: [https://developers.applovin.com/en/max/unity/overview/error-handling/](https://developers.applovin.com/en/max/unity/overview/error-handling/)
 
 ### MAX023: Placement names are tracked
 
@@ -144,9 +188,31 @@ Category: `Revenue`
 MAX show or placement calls do not consistently include meaningful placement names.
 
 Evidence:
-- `Assets/Scripts/AdsManager.cs:36`
+- `Assets/Scripts/AdsManager.cs:38`
+
+Next actions:
+- `review_code_path` (medium): Pass placement/source names to MAX show calls, banner/MREC placement setters, or a connected show abstraction.
+- `review_official_docs` (medium): Read the linked official mediation documentation and compare the project configuration with the supported setup.
 
 Remediation: Pass placement/source names to MAX show calls, banner/MREC placement setters, or a connected show abstraction.
+
+Official documentation: [https://developers.applovin.com/en/max/unity/overview/advanced-settings/](https://developers.applovin.com/en/max/unity/overview/advanced-settings/)
+
+### MAX044: Child-directed and age-related flags are considered
+
+Status: ⚠️ `Warn` Severity: 🔵 `Low` Confidence: `Medium`
+
+Category: `Consent`
+
+No age-related or child-directed flag evidence was found; review whether the app audience requires it.
+
+Next actions:
+- `inspect_settings` (medium): Review the app audience and configure the appropriate MAX/AppLovin or consent-provider age flags before initialization when required.
+- `review_official_docs` (medium): Read the linked official mediation documentation and compare the project configuration with the supported setup.
+
+Remediation: Review the app audience and configure the appropriate MAX/AppLovin or consent-provider age flags before initialization when required.
+
+Official documentation: [https://developers.applovin.com/en/max/unity/overview/terms-and-privacy-policy-flow/](https://developers.applovin.com/en/max/unity/overview/terms-and-privacy-policy-flow/)
 
 ### MAX074: Ad type loading is staged after initialization
 
@@ -154,13 +220,20 @@ Status: ⚠️ `Warn` Severity: 🔵 `Low` Confidence: `Medium`
 
 Category: `Loading`
 
-Ad load calls do not show obvious staging or delay.
+Initial ad-load timing is immediate, overlapping, or unresolved on the visible initialization paths.
 
 Evidence:
-- `Assets/Scripts/AdsManager.cs:28`
-- `Assets/Scripts/AdsManager.cs:29`
+- `entry` `Assets/Scripts/AdsManager.cs:9`
+- `terminal` `Assets/Scripts/AdsManager.cs:30`
+- `terminal` `Assets/Scripts/AdsManager.cs:31`
 
-Remediation: Consider staging initial ad loads to reduce startup contention.
+Next actions:
+- `review_code_path` (medium): Consider distinct fixed delays between initial ad types; keep failure recovery separate from startup staging.
+- `review_official_docs` (medium): Read the linked official mediation documentation and compare the project configuration with the supported setup.
+
+Remediation: Consider distinct fixed delays between initial ad types; keep failure recovery separate from startup staging.
+
+Official documentation: [https://developers.applovin.com/en/max/unity/overview/error-handling/](https://developers.applovin.com/en/max/unity/overview/error-handling/)
 
 ### MAX082: Revenue payload includes important fields
 
@@ -168,15 +241,35 @@ Status: ⚠️ `Warn` Severity: 🔵 `Low` Confidence: `Medium`
 
 Category: `Revenue`
 
-Revenue payload evidence may be missing fields: network, precision.
+Unverified payload fields: revenue amount and network or ad unit.
 
 Evidence:
-- `Assets/Scripts/AdsManager.cs:20`
-- `Assets/Scripts/AdsManager.cs:27`
-- `Assets/Scripts/AdsManager.cs:20`
-- 1 more evidence item(s) omitted. Use `--report-detail full` for complete evidence.
+- `Assets/Scripts/AdsManager.cs:21`
+- `Assets/Scripts/AdsManager.cs:29`
 
-Remediation: Include revenue, network, ad unit, placement, and precision where available in analytics payloads.
+Next actions:
+- `review_code_path` (medium): Send Revenue with network or unit ID. Precision is optional.
+- `review_official_docs` (medium): Read the linked official mediation documentation and compare the project configuration with the supported setup.
+
+Remediation: Send Revenue with network or unit ID. Precision is optional.
+
+Official documentation: [https://developers.applovin.com/en/max/unity/overview/advanced-settings/](https://developers.applovin.com/en/max/unity/overview/advanced-settings/)
+
+### MAX090: MAX Ad Review or quality service is configured
+
+Status: ⚠️ `Warn` Severity: 🔵 `Low` Confidence: `Medium`
+
+Category: `Production Safety`
+
+No MAX ad quality or creative review evidence was found; this is a best-practice recommendation.
+
+Next actions:
+- `review_code_path` (medium): Consider configuring MAX Ad Review, MAX Ad Quality, or an equivalent creative quality workflow.
+- `review_official_docs` (medium): Read the linked official mediation documentation and compare the project configuration with the supported setup.
+
+Remediation: Consider configuring MAX Ad Review, MAX Ad Quality, or an equivalent creative quality workflow.
+
+Official documentation: [https://developers.applovin.com/en/max/unity/overview/integration/](https://developers.applovin.com/en/max/unity/overview/integration/)
 
 ## Unknown / Static Limits ❔ - Static-analysis Limit
 
@@ -192,6 +285,14 @@ Evidence:
 - `Packages/manifest.json`
   - `com.applovin.mediation.ads`
 
+Next actions:
+- `inspect_settings` (medium): Verify the MAX Unity plugin is installed through exactly one supported path and commit the relevant package or Assets evidence. This audit does not run Unity or a generated build.
+- `review_official_docs` (medium): Read the linked official mediation documentation and compare the project configuration with the supported setup.
+
+Remediation: Verify the MAX Unity plugin is installed through exactly one supported path and commit the relevant package or Assets evidence. This audit does not run Unity or a generated build.
+
+Official documentation: [https://developers.applovin.com/en/max/unity/overview/integration/](https://developers.applovin.com/en/max/unity/overview/integration/)
+
 ### MAX011: Android Gradle settings are compatible
 
 Status: ❔ `Unknown` Severity: 🟡 `Medium` Confidence: `Low`
@@ -199,6 +300,14 @@ Status: ❔ `Unknown` Severity: 🟡 `Medium` Confidence: `Low`
 Category: `Platform Settings`
 
 Unity custom Gradle template toggle evidence is missing.
+
+Next actions:
+- `inspect_settings` (medium): Review the Unity Player Settings and committed platform or resolver evidence for the target platform. Generated build output is outside this audit.
+- `review_official_docs` (medium): Read the linked official mediation documentation and compare the project configuration with the supported setup.
+
+Remediation: Review the Unity Player Settings and committed platform or resolver evidence for the target platform. Generated build output is outside this audit.
+
+Official documentation: [https://developers.applovin.com/en/max/unity/overview/integration/](https://developers.applovin.com/en/max/unity/overview/integration/)
 
 ### MAX012: iOS deployment target meets policy
 
@@ -208,6 +317,14 @@ Category: `Platform Settings`
 
 iOS deployment target setting was not found after checking Unity ProjectSettings, committed plist, and xcconfig evidence.
 
+Next actions:
+- `inspect_settings` (medium): Review the Unity Player Settings and committed platform or resolver evidence for the target platform. Generated build output is outside this audit.
+- `review_official_docs` (medium): Read the linked official mediation documentation and compare the project configuration with the supported setup.
+
+Remediation: Review the Unity Player Settings and committed platform or resolver evidence for the target platform. Generated build output is outside this audit.
+
+Official documentation: [https://developers.applovin.com/en/max/unity/overview/integration/](https://developers.applovin.com/en/max/unity/overview/integration/)
+
 ### MAX062: Banner and MREC callbacks are wired when used
 
 Status: ❔ `Unknown` Severity: 🟡 `Medium` Confidence: `Low`
@@ -216,45 +333,13 @@ Category: `Callbacks`
 
 Banner/MREC use evidence is absent.
 
-### MAX063: App open callbacks are wired when used
+Next actions:
+- `review_code_path` (medium): Review Banner and MREC loaded and load-failure callback subscriptions in the format setup path, using the installed plugin's respective format APIs. Do not infer fullscreen readiness or reload requ...
+- `review_official_docs` (medium): Read the linked official mediation documentation and compare the project configuration with the supported setup.
 
-Status: ❔ `Unknown` Severity: 🟡 `Medium` Confidence: `Low`
+Remediation: Review Banner and MREC loaded and load-failure callback subscriptions in the format setup path, using the installed plugin's respective format APIs. Do not infer fullscreen readiness or reload requirements for these formats; source evidence does not prove delivery.
 
-Category: `Callbacks`
-
-App open ad use evidence is absent.
-
-### MAX072: Retry delay appears exponential or bounded
-
-Status: ❔ `Unknown` Severity: 🟡 `Medium` Confidence: `Low`
-
-Category: `Loading`
-
-Retry scheduling evidence is absent.
-
-### MAX044: Child-directed and age-related flags are considered
-
-Status: ❔ `Unknown` Severity: 🔵 `Low` Confidence: `Low`
-
-Category: `Consent`
-
-Age-related privacy flag evidence was not found and is not required by default policy.
-
-### MAX090: MAX Ad Review or quality service is configured
-
-Status: ❔ `Unknown` Severity: 🔵 `Low` Confidence: `Low`
-
-Category: `Production Safety`
-
-Ad quality service evidence was not found and is not required by default policy.
-
-### MAX091: Creative Debugger is not disabled unexpectedly
-
-Status: ❔ `Unknown` Severity: 🔵 `Low` Confidence: `Low`
-
-Category: `Production Safety`
-
-Creative Debugger configuration evidence is absent.
+Official documentation: [https://developers.applovin.com/en/max/unity/overview/error-handling/](https://developers.applovin.com/en/max/unity/overview/error-handling/)
 
 ## Limitations
 

@@ -22,7 +22,7 @@ runtime verification.
 | --- | --- | --- | --- | --- |
 | `MAX001` | Detects one MAX install mode: direct Unity package import under known asset roots, or UPM package `com.applovin.mediation.ads`. | Critical | Cannot see files outside the supplied root or generated-only artifacts. Direct plus UPM evidence is a duplicate install failure. | Keep exactly one MAX install mode and retain package or asset evidence under the supplied root. |
 | `MAX002` | Compares discovered MAX Unity plugin version with `minimumMaxPluginVersion` (`8.6.0` by default). | High | Returns `UNKNOWN` when version text is absent or unparsable. | Upgrade the MAX Unity plugin to the configured minimum or newer. |
-| `MAX003` | Requires External Dependency Manager evidence and version `minimumExternalDependencyManagerVersion` (`1.2.185` by default) when MAX is imported. | Medium | Returns `UNKNOWN` when EDM exists but its version is absent or unparsable. | Install or upgrade External Dependency Manager for Unity and commit resolver evidence. |
+| `MAX003` | Requires External Dependency Manager for Unity (EDM) at or above `minimumExternalDependencyManagerVersion` (`1.2.185` by default). Checks package versions and installation markers such as `Assets/ExternalDependencyManager/Editor/external-dependency-manager_version-1.2.189_manifest.txt`. | Medium | Absent EDM fails. Missing, malformed or conflicting version evidence is `UNKNOWN`. A filename does not prove which resolver runs. | Install or upgrade EDM and reconcile stale version markers. |
 | `MAX004` | Checks Android resolver settings from `ProjectSettings/GvhProjectSettings.xml` and resolved AppLovin output in `AndroidResolverDependencies.xml`. | Medium | Requires resolver settings/output under the supplied root; generated-only or manually resolved libraries that are absent cannot be proven. | Keep Android resolver settings aligned with policy and retain AppLovin resolver output under the supplied root when available. |
 | `MAX005` | Reads Unity version and compares it with `minimumUnityVersion` (`2022.3.62f2` by default). | Medium | Cannot infer version when `ProjectVersion.txt` is missing or malformed. | Upgrade to the configured minimum or newer; Unity 6 is recommended for current ad network and Google Play policy support. |
 | `MAX006` | Requires MAX SDK assembly definition files for direct imports and checks UPM package contents when available. | High | Manifest-only UPM installs may be `UNKNOWN` when package contents are absent from the supplied root. | Import the complete MAX package with expected asmdefs under the supplied root. |
@@ -85,7 +85,7 @@ projects can patch native source, and generated Xcode output is outside scope.
 | `MAX010` | Checks Android min API and target API only; default target is API `36`. | High | Requires Unity Android settings or Gradle template API values under the supplied root. Jetifier belongs to `MAX004`. | Set Android min API to `24+` and target API to `36+`. |
 | `MAX011` | Checks Unity custom Gradle template toggles against Gradle template files under the supplied root. | Medium | Does not execute Gradle or resolve dependency graphs; optional templates are only checked when their toggles are enabled. | Align custom Gradle template toggles with files under `Assets/Plugins/Android`. |
 | `MAX012` | Checks iOS deployment target against hard minimum `13.0` and recommended target `15.0`. | Medium | Missing, conflicting, or unparsable iOS target evidence is `UNKNOWN`. | Use iOS deployment target `15.0+` when possible; below `13.0` fails. |
-| `MAX013` | Checks ATT usage description source evidence, including MAX consent-flow privacy URL and base usage description. | High | Does not inspect generated Info.plist/Xcode output and does not prove runtime ATT behavior. | Configure MAX Terms and Privacy Policy Flow with a production HTTPS privacy URL and base tracking usage description, or provide project-owned source plist/postprocess evidence. |
+| `MAX013` | Checks ATT usage description and ownership. With MAX consent flow enabled, missing privacy URL or base description and direct unguarded ATT requests fail. | High | Supported constant-excluded calls are ignored. Conditional or unresolved requests need review. No generated plist, serialized callback or runtime inspection. | Configure the production HTTPS privacy URL and base description in MAX and avoid a second ATT request. Without MAX flow, review committed plist or postprocess evidence. |
 | `MAX014` | Does not assess SKAdNetwork identifiers in this profile. | High | SKAdNetwork identifier presence and correctness are outside this static profile; missing evidence does not produce a pass or fail claim. | Validate SKAdNetwork configuration through the normal Unity, platform, and mediation release workflow. |
 | `MAX015` | Checks custom Android manifest ownership and required permission declarations from the main manifest, committed Android library manifests, or recognized build-hook additions. | High | Conditional declarations, merge directives, and unresolved mutations require review; dependency archives and generated manifest output are not inspected. | Provide visible `INTERNET`, `ACCESS_NETWORK_STATE`, and conditional `AD_ID` evidence, or review dependency-provided permissions in your build output manually. Missing source evidence alone does not prove a runtime defect. |
 | `MAX021` | Checks Google/AdMob app IDs from AppLovin settings or recognizable source-controlled Android/iOS build and post-process assignments when Google demand is required. | High | Does not query AdMob or inspect generated platform output; a recognizable dynamic assignment proves source presence, not its runtime value. | Configure valid Android and iOS Google app IDs in AppLovin settings or a deterministic build-time source, and avoid placeholder test IDs. |
@@ -104,7 +104,7 @@ does not open archives or inspect loose SDK templates or generated manifests.
 | Rule | Check | Default severity | Static-analysis limits | Remediation pattern |
 | --- | --- | --- | --- | --- |
 | `MAX020` | Requires valid SDK key evidence in `AppLovinSettings.asset`; deprecated `MaxSdk.SetSdkKey(...)` usage warns when settings are valid. | Critical | Does not validate the key against AppLovin and does not allow runtime calls to replace the settings asset. | Configure the SDK key in `AppLovinSettings.asset`, remove placeholder/conflicting values, and remove `SetSdkKey` calls. |
-| `MAX022` | Checks each detected MAX ad format for non-placeholder local fallback ad unit IDs from SDK arguments, project settings, and bounded serialized asset/config evidence, and blocks obvious duplicate reuse. Unconsumed code fields are not ID evidence. | High | Cannot validate dashboard state or remote-only values; unresolved SDK arguments are reported for manual review. Literal-backed fields are resolved within their owning type, not by project-wide name alone. | Define real ad unit IDs by format/platform in config or code under the supplied root, keep local fallbacks when remote configuration is used, and avoid Google sample IDs or shared IDs across incompatible slots. |
+| `MAX022` | Checks each detected MAX ad format for non-placeholder local fallback ad unit IDs from SDK arguments, project settings, and bounded serialized asset/config evidence, and blocks obvious duplicate reuse. Tracks ordered local/field assignments, same-file literal constants, matching branch joins and simple same-owner helpers. Unconsumed code fields are not ID evidence. | High | Cannot validate dashboard state or remote-only values. Mixed branches, dynamic values, unsupported control flow and ambiguous bindings need manual review; an empty initializer alone does not prove a later call receives an empty ID. Source tracing is fingerprint-checked and bounded, not whole-program execution. | Define real ad unit IDs by format/platform in config or code under the supplied root, keep local fallbacks when remote configuration is used, and avoid Google sample IDs or shared IDs across incompatible slots. |
 | `MAX023` | Checks placement names on direct MAX show calls and banner/MREC placement setters. | Low | Missing or dynamic placement evidence warns; random unrelated placement strings no longer satisfy the rule. | Pass short placement/source names to show calls or placement setters; direct placement values over 24 characters fail. |
 
 ## Initialization
@@ -113,20 +113,20 @@ does not open archives or inspect loose SDK templates or generated manifests.
 | --- | --- | --- | --- | --- |
 | `MAX030` | Detects `MaxSdk.InitializeSdk()` when MAX evidence exists. | Critical | Missing C# index produces `UNKNOWN`. | Initialize MAX from a central ad service before ad loading/showing. |
 | `MAX031` | Fails when multiple direct `MaxSdk.InitializeSdk()` call sites are visible. | High | Compile-time platform exclusivity is only recognized when the source index exposes it; runtime call count is not proven. | Centralize initialization so each supported platform has one effective call site. |
-| `MAX032` | Checks local initialization guards and visible pre-call initializing/requested state transitions. | Medium | Only simple syntax-level guards and assignments are recognized; failure and callback state paths may remain incomplete. | Check initialized/initializing state, set the in-progress flag before MAX init, clear it on failure, and mark completion from the initialized callback. |
-| `MAX033` | Requires the public initialized callback before every initialization site. | High | Same-method and one-hop synchronous helper ordering within the same type/file are recognized. Extra unrelated listeners do not invalidate covered sites; visible late subscriptions fail. Deferred, conditional, ambiguous, or truncated paths cannot establish coverage and unresolved sites warn. This is static evidence, not runtime execution proof. | Subscribe to `MaxSdkCallbacks.OnSdkInitializedEvent` before calling `InitializeSdk()`. |
-| `MAX034` | Fails same-method loads before initialization and otherwise checks initialized callbacks/guards. | High | Cross-method paths become `WARN`; runtime ordering is not proven. | Start ad loading from initialization completion or behind initialized guards. |
+| `MAX032` | Requires a source-backed request guard and owned state transitions at every init call. | Medium | Supports private booleans and unambiguous same-file enum states, pure private guard methods/get-only properties, and bounded same-owner init/staging helpers with every caller covered. Enums require distinct initial/requested/completed values and SDK-success ownership; names alone are not proof. A permanent boolean request latch is also accepted. Ambiguous types, side effects, delayed resets and dynamic dispatch remain advisory. MAX's reviewed API has no initialization-failure event; none is required. | Guard each request and stage state before `InitializeSdk`. Keep a latch, or update completion from the SDK callback. Review unresolved writers and helper paths. |
+| `MAX033` | Requires the public initialized callback before every initialization site. | High | Same-method and bounded multi-hop synchronous helper ordering retain qualified type/file identity. Each visible initialization caller needs coverage; repeated wrapper executions are not mixed. Extra unrelated listeners do not invalidate covered sites; visible late subscriptions fail. Deferred, conditional, ambiguous, or truncated paths remain unresolved and warn. This is static evidence, not runtime execution proof. | Subscribe to `MaxSdkCallbacks.OnSdkInitializedEvent` before calling `InitializeSdk()`. |
+| `MAX034` | Requires completion provenance for every observed supported load; fails proven early loads and warns on unresolved paths. | High | Bounded source proof recognizes registered SDK success callbacks, private synchronous helpers, later callback registrations and positive `MaxSdk.IsInitialized()` guards. Pure private methods/get-only properties may wrap the query or completion-backed private boolean/enum conditions. All writes that admit the guarded load must originate in completion; enum guards cannot admit the initial or unproven request state. Returning from init, names and one safe load cannot certify others. Early-load failure retains file/owner/order constraints; ambiguous dispatch/writers remain advisory. Runtime delivery is not verified. | Start every load from initialization completion or behind an attributable completion guard; review unresolved callers and state writers. |
 | `MAX035` | Warns on obvious background-thread MAX calls and Unity UI/scene mutation in revenue callback handlers. | Low | Heuristic token check only; cannot prove actual thread affinity or dispatcher correctness. | Marshal MAX SDK calls and callback UI changes to the Unity/main-thread path. |
 
 ## Consent And Privacy
 
 | Rule | Check | Default severity | Static-analysis limits | Remediation pattern |
 | --- | --- | --- | --- | --- |
-| `MAX040` | Checks consent flow evidence; complete MAX-managed privacy flow additionally requires a full Privacy Policy URL and base tracking usage description. | Critical | Cannot judge whether consent UX or jurisdiction handling is legally sufficient. Standalone setters do not prove a flow. | Add a CMP/UMP/custom consent flow before initialization, or complete MAX-managed privacy-flow settings. |
-| `MAX041` | Treats complete MAX-managed privacy flow as automatic consent handling; otherwise checks manual consent before initialization and warns on manual consent-state writes. | High | Cross-method ordering is a `WARN`; runtime execution order is not proven. | Keep MAX flow settings complete or apply manual CMP/consent results before `InitializeSdk()`. |
+| `MAX040` | Checks recognized MAX CMP/Google UMP operations; complete MAX-managed privacy flow additionally requires a full Privacy Policy URL and base tracking usage description. | Critical | Getters, standalone setters, declarations, subscriptions and custom-wrapper names alone do not prove a flow. Visible underlying API calls are needed; consent UX and legal sufficiency are not verified. | Add a CMP/UMP/custom consent flow before initialization, or complete MAX-managed privacy-flow settings. |
+| `MAX041` | Treats complete MAX-managed privacy flow as automatic consent handling; otherwise checks attributable consent operations before initialization and warns on supported manual setters or consent-storage writes. | High | Cross-method, conditional and deferred ordering require review. Only literal `IABTCF_TCString`/`IABTCF_gdprApplies` keys written through supported Unity preference APIs are currently recognized as raw writes; unrelated assignments and reads are excluded. Runtime completion is not proven. | Keep MAX flow settings complete or apply manual CMP/consent results before `InitializeSdk()`. |
 | `MAX042` | Checks for a full Privacy Policy URL when consent is required or MAX-managed flow is enabled; HTTPS passes and HTTP warns. | Medium | Does not fetch or inspect the policy page. | Configure a full production HTTPS Privacy Policy URL. |
 | `MAX043` | Neutral compatibility rule; existing-user privacy settings paths are not checked in the current MAX Unity profile. | Low | This project-specific UX is intentionally out of scope. | No action required by this rule. |
-| `MAX044` | Provides an advisory self-review for age-related or child-directed flags. | Low | The scanner cannot infer audience or legal obligations. | Review the app audience and configure age flags before initialization when required. |
+| `MAX044` | Provides an advisory self-review based on recognized MAX age-setter calls and their visible initialization order. | Low | SDK implementation calls, method declarations and general age/COPPA text are not game configuration. Conditional or unresolved ordering needs review; the scanner cannot infer audience or legal obligations. | Review the app audience and configure age flags before initialization when required. |
 
 ## Mediated Networks And Native Dependencies
 
@@ -152,7 +152,7 @@ The matrix does not run External Dependency Manager, Gradle, CocoaPods, Unity, o
 
 | Rule | Check | Default severity | Static-analysis limits | Remediation pattern |
 | --- | --- | --- | --- | --- |
-| `MAX060` | Requires loaded, load-failed, display-failed, and hidden interstitial callbacks; display/click tracking is low priority. Recovery from each display-failed callback must reach a matching SDK load. | Medium | Bounded same-owner helpers, subscribed events (including null-safe invocation), and literal/`nameof` Unity Invoke scheduling are recognized. Flag/event signals without a resolved load path warn with focused evidence; a readiness check alone does not establish recovery. | Wire the core callbacks and verify that display failure reaches an interstitial load when needed. Review unresolved signal delivery or consumer scheduling. |
+| `MAX060` | Requires loaded, load-failed, display-failed, and hidden interstitial callbacks; display/click tracking is low priority. Recovery from each display-failed callback must reach a matching SDK load. | Medium | Bounded same-owner helpers/events and literal/`nameof` Unity Invoke are recognized. Forwarded literals and simple same-file enum values select matching switch/if branches; wrong, dynamic or mutated discriminators do not prove recovery. Runtime-conditional parameter routing remains unresolved. | Wire the core callbacks and verify that display failure reaches an interstitial load when needed. Review unresolved signal delivery or consumer scheduling. |
 | `MAX061` | Requires loaded, load-failed, display-failed, and hidden rewarded callbacks; reward-grant, display, and click callbacks are not required. Recovery from each display-failed callback must reach a matching SDK load. | High | Uses the same bounded owner-scoped recovery analysis as MAX060. Deferred/ambiguous helpers, unrelated names, removed subscribers, and unscheduled flags cannot establish recovery. Runtime delivery remains unproven. | Wire the core callbacks and verify that display failure reaches a rewarded load when needed. Review unresolved signal delivery or consumer scheduling. |
 | `MAX062` | Checks banner/MREC callbacks when banner or MREC use exists; missing click-only evidence is low severity. | Medium | Returns `UNKNOWN` when banner/MREC use is absent. | Wire relevant banner and MREC load/fail callbacks; add click callbacks when useful for analytics or debugging. |
 | `MAX063` | Neutral compatibility rule; app-open callback validation is not checked by default. | Medium | App-open validation is outside the current profile. | No action required by this rule. |
@@ -162,13 +162,221 @@ The matrix does not run External Dependency Manager, Gradle, CocoaPods, Unity, o
 
 | Rule | Check | Default severity | Static-analysis limits | Remediation pattern |
 | --- | --- | --- | --- | --- |
-| `MAX070` | Checks explicit interstitial/rewarded SDK show calls or configured qualified aliases for a matching positive readiness guard; app-open is ignored. | Medium | Matches the ad-unit expression and supports bounded, unambiguous same-type/file wrappers with simple predicate returns and parameter substitution. All visible wrapper callers must be guarded. Same-named non-SDK calls do not become separate show findings. Missing source, ambiguous identity, or unresolved dispatch remains advisory. | Guard fullscreen show calls with the matching MAX readiness check for the same ad unit. |
-| `MAX071` | Checks fullscreen failure paths for reload/retry evidence; immediate reload warns, while banner auto-refresh is exempt. | Medium | Does not execute timers/coroutines or prove retry reachability. | Reload from failure callbacks and add a fixed delay or bounded backoff. |
-| `MAX072` | Checks retry behavior for a delay, cap, clamp, or backoff; immediate reload warns and no retry remains unknown. | Medium | Pattern-based check cannot prove dynamic scheduler bounds. | Pair fixed delays with retry caps or use capped exponential backoff. |
-| `MAX073` | Checks each used interstitial/rewarded format for terminal reload or signal evidence after hidden/load/display failure callbacks. | Medium | Bounded helper, scheduled, statically identifiable event, and literal recovery-flag paths are recognized; reflection, arbitrary event-bus delivery, and runtime dispatch remain advisory. | Reload or signal the next fullscreen load from every used format’s terminal paths. |
-| `MAX074` | Advises staging initial interstitial/rewarded/banner/MREC loads; app-open is ignored and configured banner auto-refresh is exempt. | Low | Advisory syntax check; cannot prove startup performance. | Add a small delay, scheduler, priority path, or demand trigger between initial format loads. |
+| `MAX070` | Checks explicit interstitial/rewarded SDK show calls or configured qualified aliases for a matching positive readiness guard; app-open is ignored. | Medium | Matches the ad-unit expression through bounded same-owner non-overridable predicate methods and read-only property chains, retaining indexed SDK identity and lexical argument bindings. The guard must immediately lead to the show or transparent private show helpers with every caller covered. Intervening work, additional shows, effectful arguments, compound predicates, escaped entries and cached getters remain advisory. Work before the guard or after the show does not invalidate independent proof. Source must match its indexed fingerprint. This is static ordering evidence, not a runtime/thread-safety guarantee. | Check the matching MAX readiness API immediately before showing the same unit; review intervening work and unresolved wrappers. |
+| `MAX071` | Traces subscribed fullscreen load/display-failure callbacks through bounded helpers/events and recognized schedules to the matching format's load. Immediate or unresolved recovery warns. | Medium | Constant forwarded discriminators can establish matching branches and literal timer delays. Stable private fields can select an exact constructed receiver or sealed listener, including a directly implemented source-declared interface. Supported constructor and startup bindings retain per-instance context. Mutation, conversion/dispatch ambiguity, mutable branch-local delay flow and runtime routing stay unresolved. Matching banner/MREC auto-refresh settings are exempt. | Schedule each matching reload with a fixed delay or bounded backoff. |
+| `MAX072` | Checks the delay consumed on those retry paths: positive fixed values or visible finite caps pass; unused caps and unrelated text cannot certify bounds. | Medium | Supported straight-line numeric values, Unity Invoke and yielded waits only; dynamic bounds remain uncertain. No load path is unknown. | Bound the value actually passed to the scheduler; fixed positive delays are sufficient. |
+| `MAX073` | Checks each used interstitial/rewarded format for at least one proven matching SDK load path from a subscribed hidden/load/display failure callback. | Medium | Uses the shared bounded helper/event/immutable-receiver/Unity-scheduler tracer, including synchronous anonymous callbacks and selected constant branches. Source-bound callback owners, incomplete paths, recovery-looking names and standalone state/event signals do not prove reload. This format-level result does not certify every listener or runtime delivery. | Connect terminal callbacks to the matching SDK load through a supported helper, subscriber, or schedule; manually review unresolved routing. |
+| `MAX074` | Traces initial interstitial/rewarded/banner/MREC loads from SDK-initialized subscriptions and compares attributable delays between formats. Failure-only timers do not prove startup staging. | Low | Advisory straight-line timing, not startup performance or arbitrary demand dispatch. App-open is ignored; matching auto-refresh settings are exempt. | Consider distinct initial format delays; the first format may load immediately. |
+
+The shared recovery tracer also accepts direct synchronous SDK callback lambdas
+and anonymous delegates, with calls restricted to the subscribed body. Constructor
+injection can retain a sealed `this` or a proven stable private existing field.
+MAX060/MAX061 recovery terminals use the API reference and indexed lexical
+bindings, including SDK aliases and static imports. An unrelated local, field,
+property or alias named `MaxSdk` cannot supply a load. Only a complete matching
+format path proves recovery; platform-conditional or runtime-uncertain paths stay
+advisory unless an independent complete path exists. Direct negative-readiness
+guards must check the same stable unit passed to the load. Configured operation
+aliases remain explicit policy assumptions, not inferred SDK ownership.
+Private field-like custom events can route through a single synchronous anonymous
+subscriber registered before the SDK callback in the same proven startup block.
+Direct event calls and `Invoke`/null-conditional `Invoke` preserve the forwarded
+arguments. Replaced, removed or reference-escaped storage, custom accessors,
+multiple subscribers and unrelated registration methods remain unresolved.
+Startup construction may precede several inert subscriptions before the selected
+callback or wiring call; intervening work, conditional setup and source-owned
+accessor chains do not establish that order.
+An interface-typed receiver may select a unique explicit interface implementation
+when its source-declared contract, signature and concrete mapping match. Concrete
+field calls cannot borrow an explicit implementation; different contracts,
+aliases, ambiguous same-name implementations and inherited maps remain unresolved.
+`readonly` is optional when an explicit initializer or supported single constructor
+assignment establishes the binding and owner source has no other writes or
+reference/address escapes. A constructor may also store parameters in other
+same-typed fields or primitive literals in primitive fields, within the statement
+budget; attributed multi-field storage, calls, setters, conversions, repeated stores and conditional bodies remain
+unresolved. Non-readonly fields with field/owner attributes remain
+unresolved because serialization or injection may replace them. Other lifecycle writes,
+ambiguous receivers and runtime replacement are not proven. MAX071's delay proof can follow
+helpers reached from those callbacks and literal delays in proven synchronous
+callback bodies; mutable delay flow inside anonymous bodies remains unresolved.
+MAX073 uses the same tracer but checks load reachability,
+not retry-delay policy. An unresolved sibling path does not invalidate a separate
+proven path for that format; a signal without proven delivery remains advisory.
+A direct `if (!IsReady(unit)) Load(unit)` branch is recognized when the format
+and stable ad-unit expression match and the branch contains only that load.
+Wrong-format/unit checks, intervening assignments, arbitrary runtime conditions
+and unsupported control flow do not establish this proof.
+
+Recovery branch discriminators also accept same-file `const` fields and bounded
+chains of initialized local aliases with supported primitive/enum types. Local
+aliases must stay within the same method or callback body and have no writes or
+reference escapes. Runtime getters, captured locals, shadowed names, conditional
+compilation and exceeded source/depth budgets remain unresolved. Constants are
+resolved in their declaration scope, not from caller parameters.
+
+Startup receiver binding also supports a narrow `Awake`/`Start` pattern: a private
+field's explicit `new` assignment is the first statement, immediately followed by
+the subscription or a direct call to its registration method. The latter must have
+one visible call site and contain only direct subscription statements. Lifecycle
+methods must be private/default-private, parameterless, synchronous `void`, with
+no visible repeated calls or escaping method references in their source. `OnEnable`,
+conditional/factory construction and later reassignment remain unresolved.
+Constructor-injected `this` listeners must be sealed; exact `new` receivers need
+not be. This is source-path evidence, not proof of Unity runtime delivery.
 
 ## Revenue And Analytics
+
+SDK inventory uses package, dependency and code evidence. A file path or a
+method named `Branch` alone does not establish an SDK integration. For ambiguous
+`Branch` receivers the scanner looks for known attribution calls such as
+`Branch.initSession()`. Unknown wrappers may require manual verification.
+
+Analytics method evidence retains the source file and namespace-qualified owner;
+same-named unrelated methods cannot supply each other's payload facts. This
+scope isolation is not complete payload dataflow; indirect payload builders may
+still need manual review.
+
+For detected Firebase Analytics, MAX081/MAX082 check each recognized `LogEvent`
+submission separately. The first argument must resolve to `ad_impression`, and
+that submission must supply `Parameter` entries for `value` and `currency`.
+Inline or initialized one-dimensional local arrays, local parameter/string aliases,
+unshadowed same-owner string constant chains and canonical Firebase event/parameter
+constants are supported. Array aliases retain object identity; reassignment of one
+alias does not change the others. See the [Firebase Unity API reference](https://firebase.google.com/docs/reference/unity/class/firebase/analytics/firebase-analytics).
+A known
+non-revenue event is ignored when revenue submissions exist; an unresolved event
+or incomplete revenue submission retains a warning even beside a complete one.
+Null/default parameter values do not prove a required field. Unrelated methods,
+other provider calls and unused constants cannot supply missing fields.
+
+One same-file wrapper pattern is supported: a caller initializes a local
+`Dictionary<string, object>` and immediately passes it with a literal event name
+or a sibling class's literal string constant to a private, directly initialized
+receiver field. The wrapper must use a fresh list and convert each entry through
+both `double` and `string` type checks, preserving key and value in each Firebase
+`Parameter`, then send that list's `ToArray()` with the original event name.
+The map must provide a double literal or a `MaxSdkBase.AdInfo` parameter's
+`Revenue` for `value`, and a nonblank string literal for `currency`.
+Each visible caller is evaluated separately. Discovery is limited to 32 callers
+and 16,384 syntax nodes per file. Inherited, nested, partial or generic owners,
+overloads, receiver reassignment and unsupported conversions need review.
+
+Array element writes, mutable-object escapes, other dictionary/facade flows, helper-built
+arrays, ambiguous control flow, named argument routing and
+ambiguous source/import names still need review. Required keys must be unambiguous;
+duplicate or opaque parameter entries cannot supply proof. Qualified SDK calls
+are not rejected merely because unrelated types have the same short name.
+Checks establish visible field structure, not runtime value types, delivery or
+callback-to-provider dataflow.
+
+AppsFlyer/Adjust checks also anchor fields to individual submissions. AppsFlyer
+supports inline or straight-line local `AFAdRevenueData` objects and the legacy
+five-argument connector call. Adjust requires a recognized `AdjustAdRevenue`
+object and a matching `SetRevenue`/`setRevenue` call before submission. Local aliases
+share object identity; reassignment changes that identity. Recognized optional
+Adjust metadata updates do not erase required-field evidence. Unknown mutation,
+escape, ambiguous control flow, missing/changed source and disconnected factories
+remain warnings. Another complete submission cannot repair an incomplete one.
+
+Same-owner private factory methods can supply the submitted object.
+Expression-bodied returns and straight-line local object construction, aliases,
+recognized Adjust setters/metadata updates and a final return are supported.
+Bounded helper chains are followed without sharing object identity between
+independent factory calls. The actual returned object supplies the evidence,
+not an unused object created in the helper. Qualified calls must resolve to the
+same owner without lexical/type shadowing. Overloads, public/virtual helpers,
+generic/partial/interface owners, preprocessor-ambiguous owners, branches, unknown
+effects and recursion/budget exhaustion need review.
+
+Factories may take positional string/numeric or recognized mediation-enum
+parameters. Arguments are bound to the constructor/setter expressions that use
+them, including nested helper forwarding. Literal null/default/empty values stay
+missing when consumed; an unused argument cannot supply another field. Bare or
+unshadowed same-owner qualified literal constants are supported. External scalar
+parameters/member reads establish source structure only, not runtime non-nullness.
+Caller writes/captures and helper-side parameter mutation require review, including
+hidden assignments and ref/out effects in metadata expressions. Optional, named,
+ref/out and mutable-object arguments are unsupported.
+
+Caller-local scalar arguments support straight-line declarations, assignments and
+copied aliases. Explicit supported scalar types can be assigned a known value
+after an unknown initializer; inferred `var` locals require scalar-type evidence
+from a string/numeric literal, an eligible scalar local/parameter or a same-owner
+scalar constant. Unknown object/getter/member types cannot become scalar proof
+through later assignment. Values already copied into another local or a returned
+payload retain their snapshot when the original variable changes. Ref/out writes
+invalidate the affected value; a visible later assignment can restore it, except
+when a ref alias or closure has escaped. Captures/aliases remain untrusted for the
+rest of that flow. Branches, computed values and exhausted local/effect budgets
+still need review.
+
+The same scalar declarations, assignments and copied aliases are supported inside
+payload factories. Constructors and Adjust revenue setters consume their current
+local snapshots, including missing/unknown values; a later assignment cannot
+repair fields already stored in the returned object. Nested helpers can receive
+these locals. Helper parameter mutation remains unsupported. Local mutation hidden
+in metadata expressions invalidates the affected scalar, and closures/ref aliases
+prevent later reassignment from restoring proof. Unknown scalar values cannot
+donate required fields through their variable names.
+
+Private same-owner `void` wrappers may forward one typed AppsFlyer/Adjust payload
+unchanged through multiple methods. Each object relay must contain only the next
+call, apart from supported AppsFlyer metadata setup at the SDK call.
+Scalar wrappers can instead bind positional arguments, copy local values,
+construct a payload or call a supported factory, then submit it directly or via
+an object relay. Each visible
+caller is evaluated independently. A missing currency in one caller cannot be
+repaired by another. A standalone scalar SDK entry point without visible callers
+retains the structural check; this does not prove its input values.
+
+Discovery is limited to eight wrappers, 32 total caller visits and 16,384 owner
+syntax nodes per SDK submission. Ambiguous receivers, overloads, indirect
+references such as method groups or matching literal names, captured payloads,
+parameter mutations, cycles, changed source and exhausted limits need review.
+Nested-type, partial and generic owners and public wrappers are not traced.
+Dynamically constructed reflection targets are not exhaustively found.
+
+These are bounded source-structure checks, not proof of scalar values or runtime
+delivery. Cross-owner factories, broader forwarding facades, named argument
+routing and general cross-method payload flow still need review.
+
+The [AppsFlyer Unity revenue API](https://dev.appsflyer.com/hc/docs/ad-revenue-unity)
+accepts an additional-parameter map alongside the revenue object. Wrappers can
+omit metadata, pass null or use a fresh inline or local `Dictionary<string, string>`
+with simple initializers, `Add` calls or indexer writes. Unknown builders, escapes
+and effectful entries in wrappers require review. Metadata cannot replace missing
+object fields. Custom `sendEvent` calls, including `af_ad_revenue`, neither satisfy
+the dedicated API check nor invalidate a complete `logAdRevenue` submission.
+Raw dictionaries also do not replace [Firebase Unity parameters](https://firebase.google.com/docs/analytics/measure-ad-revenue)
+or an [Adjust revenue object](https://dev.adjust.com/en/sdk/unity/features/ad-revenue/).
+Existing callback tracking optionality and provider requirements are unchanged.
+
+When no supported analytics provider is detected, MAX082 checks each resolved
+non-app-open revenue handler independently. A single forwarded payload should
+contain the callback's `Revenue` and either `NetworkName`, `DspName`,
+`AdUnitIdentifier` or the callback's ad unit argument. `RevenuePrecision` is
+optional metadata, not the revenue amount. Strings, registration code, unused
+functions and unrelated receivers cannot supply these fields. The check supports
+same-owner methods, inline two-parameter handlers, simple local copies, anonymous
+objects and single-call guards or dispatcher lambdas. It does not generally
+follow custom code across methods. Changed or unresolved handler source alone
+cannot establish a pass.
+
+Detected provider contracts take precedence over this generic field check.
+Firebase's `value` cannot be supplied by a direct `RevenuePrecision` read or a
+tracked copy. A provider payload does not waive the separate advisory about
+direct UI or scene calls in revenue handlers. This is not a runtime thread check.
+API shapes follow the [AppsFlyer Unity revenue guide](https://dev.appsflyer.com/hc/docs/ad-revenue-unity),
+[Adjust current guide](https://dev.adjust.com/en/sdk/unity/features/ad-revenue/), and
+[Adjust v4 guide](https://dev.adjust.com/en/sdk/unity/v4/features/ad-revenue/).
+
+### Revenue Rule Summary
+
+Revenue tracking is optional unless requested by policy or detected in code.
+Fields must belong to the same submission. For generic MAX payloads, look for
+`Revenue` with network or ad-unit context. `RevenuePrecision` is optional and
+cannot replace the amount. Static evidence does not establish delivery.
 
 | Rule | Check | Default severity | Static-analysis limits | Remediation pattern |
 | --- | --- | --- | --- | --- |
@@ -182,4 +390,4 @@ The matrix does not run External Dependency Manager, Gradle, CocoaPods, Unity, o
 | --- | --- | --- | --- | --- |
 | `MAX090` | Recommends MAX Ad Review, MAX Ad Quality, or an equivalent creative quality workflow. | Low | Missing dashboard configuration cannot be verified statically. | Configure an ad quality/review workflow when useful for release support. |
 | `MAX091` | Warns only when Creative Debugger is explicitly disabled; absence of a call is acceptable because MAX defaults remain active. | Low | Cannot prove runtime debugger access. | Avoid disabling Creative Debugger unless intentional because creative diagnosis access may be lost. |
-| `MAX092` | Warns on unguarded or guarded MAX debug/test hooks; it never fails by default. | Medium | Static analysis cannot prove the final production build path. | Remove or guard verbose logging, debugger, test-device, and sample/test hooks for release. |
+| `MAX092` | Warns on MAX debug/test hooks, distinguishing unguarded calls, development checks and conditional or unresolved paths. | Medium | Locally proven dead calls are excluded. Device/menu gates and absence of visible callers do not prove release safety. | Remove test hooks or restrict them to development builds. |

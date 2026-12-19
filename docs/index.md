@@ -1,6 +1,6 @@
 # Documentation
 
-Easy Ads Integration Validator is a static Unity AppLovin MAX, LevelPlay, and CloudX mediation audit tool. This documentation targets package `1.4.0`; release availability is announced on [GitHub Releases](https://github.com/techdigga/easy-ads-integration-validator/releases). Use this page to choose the right guide.
+Easy Ads Integration Validator is a static Unity AppLovin MAX, LevelPlay, and CloudX mediation audit tool. This documentation targets package `1.5.0`; release availability is announced on [GitHub Releases](https://github.com/techdigga/easy-ads-integration-validator/releases). Use this page to choose the right guide.
 
 ## Guides
 
