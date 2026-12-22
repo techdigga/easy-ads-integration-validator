@@ -22,8 +22,8 @@ runtime verification.
 | --- | --- | --- | --- | --- |
 | `MAX001` | Detects one MAX install mode: direct Unity package import under known asset roots, or UPM package `com.applovin.mediation.ads`. | Critical | Cannot see files outside the supplied root or generated-only artifacts. Direct plus UPM evidence is a duplicate install failure. | Keep exactly one MAX install mode and retain package or asset evidence under the supplied root. |
 | `MAX002` | Compares discovered MAX Unity plugin version with `minimumMaxPluginVersion` (`8.6.0` by default). | High | Returns `UNKNOWN` when version text is absent or unparsable. | Upgrade the MAX Unity plugin to the configured minimum or newer. |
-| `MAX003` | Requires External Dependency Manager for Unity (EDM) at or above `minimumExternalDependencyManagerVersion` (`1.2.185` by default). Checks package versions and installation markers such as `Assets/ExternalDependencyManager/Editor/external-dependency-manager_version-1.2.189_manifest.txt`. | Medium | Absent EDM fails. Missing, malformed or conflicting version evidence is `UNKNOWN`. A filename does not prove which resolver runs. | Install or upgrade EDM and reconcile stale version markers. |
-| `MAX004` | Checks Android resolver settings from `ProjectSettings/GvhProjectSettings.xml` and resolved AppLovin output in `AndroidResolverDependencies.xml`. | Medium | Requires resolver settings/output under the supplied root; generated-only or manually resolved libraries that are absent cannot be proven. | Keep Android resolver settings aligned with policy and retain AppLovin resolver output under the supplied root when available. |
+| `MAX003` | Checks resolver installation and compares Google EDM4U with `minimumExternalDependencyManagerVersion` (`1.2.185` by default). | Medium | Missing installation evidence fails after MAX import is proven. Unity EDM uses an independent version line and returns `UNKNOWN`, as do missing or conflicting versions. | Verify the active provider and reconcile stale package or installation markers before upgrading. |
+| `MAX004` | Checks Android settings in `ProjectSettings/GvhProjectSettings.xml` or `ProjectSettings/ExternalDependencyManagerResolverSettings.asset` and committed AppLovin resolver output. | Medium | Conflicting settings return `UNKNOWN`. When settings checks pass, missing output or output without MAX evidence fails even if the build resolves dependencies later. | Check Jetifier against policy, resolve dependencies and commit `ProjectSettings/AndroidResolverDependencies.xml`. |
 | `MAX005` | Reads Unity version and compares it with `minimumUnityVersion` (`2022.3.62f2` by default). | Medium | Cannot infer version when `ProjectVersion.txt` is missing or malformed. | Upgrade to the configured minimum or newer; Unity 6 is recommended for current ad network and Google Play policy support. |
 | `MAX006` | Requires MAX SDK assembly definition files for direct imports and checks UPM package contents when available. | High | Manifest-only UPM installs may be `UNKNOWN` when package contents are absent from the supplied root. | Import the complete MAX package with expected asmdefs under the supplied root. |
 | `MAX007` | Requires MAX `AppLovinSettings.asset` evidence. | High | Generated settings files do not satisfy the rule because existing projects should include the settings asset. | Open MAX settings or Integration Manager in Unity, configure the project, and retain `AppLovinSettings.asset` under the supplied root. |
@@ -33,7 +33,7 @@ runtime verification.
 <!-- compatibility:profile-max:start -->
 | Unity mediation SDK | Minimum SDK policy | Minimum Unity policy | Explicitly reviewed wrappers |
 | --- | --- | --- | --- |
-| MAX Unity | 8.6.0 | 2022.3.62f2 | 8.6.4, 8.6.5, 8.6.6, 8.6.7, 8.7.0 |
+| MAX Unity | 8.6.0 | 2022.3.62f2 | 8.6.4, 8.6.5, 8.6.6, 8.6.7, 8.7.0, 8.7.1, 9.7.1 |
 
 Reviewed wrappers are discrete evidence sets, not continuous ranges or upper bounds. Meeting a policy floor does not certify later SDK behavior. Unity wrapper and native dependency versions are separate; unreviewed evidence retains uncertainty.
 
@@ -48,6 +48,8 @@ Bundled native references are not resolved-library evidence or compatibility ran
 | 8.6.6 | 13.6.4 | 13.6.4 |
 | 8.6.7 | 13.7.0 | 13.7.0 |
 | 8.7.0 | 13.7.0 | 13.7.0 |
+| 8.7.1 | 13.7.1 | 13.7.1 |
+| 9.7.1 | 13.7.1 | 13.7.1 |
 <!-- compatibility:profile-max:end -->
 
 Version detection retains direct-import and committed UPM source support.
@@ -68,10 +70,20 @@ Android declarations and committed resolver records remain distinct; iOS
 CocoaPods and Swift declarations are not treated as proof of resolution or
 double linking.
 
+MAX 8.7.1 ships both iOS core declarations. MAX 9.7.1 ships only the Swift
+core declaration. For 9.7.1, `MAX051` advises review if the core is declared
+only through Swift and the resolver explicitly disables Swift Package Manager.
+Missing or conflicting resolver settings do not establish that it is disabled.
+The bundled EDM4U 1.2.190 in the 9.7.1 direct import is not a new minimum.
+A UPM dependency request does not prove which resolver is installed.
+
+The 9.7.1 iOS preprocessor manages Google User Messaging Platform through
+Swift instead of CocoaPods. A generated UMP dependency is not required in
+source, and a declaration alone proves neither consent flow nor AdMob use.
+
 `SetUserData` is not consent or impression-revenue forwarding evidence.
 `OnExpiredAdReloadedEvent` remains optional and does not replace close or failure
-callbacks for recovery checks. The audited 8.7.0 release adds no new required
-callback or ad format to the profile.
+callbacks for recovery checks. These updates add no required callback or ad format.
 
 For Unity 6000.5+ iOS integrations, review the MAX 8.6.7 native source fix in the
 [official release history](https://github.com/AppLovin/AppLovin-MAX-Unity-Plugin/releases/tag/release_8_6_7).
@@ -130,7 +142,32 @@ does not open archives or inspect loose SDK templates or generated manifests.
 
 ## Mediated Networks And Native Dependencies
 
-MAX reports include an `Ad Network Matrix` before individual findings when the `max-unity` profile is used. The matrix is a compact static view of policy-required and detected mediated networks. It checks whether adapter evidence, dependency XML, Android resolver evidence, and static Android/iOS adapter version strings are present under the supplied root for each network. Markdown reports show concise `Android`, `iOS`, and `Resolution` columns; JSON matrix rows preserve the detailed evidence fields and also expose nullable `androidAdapterVersion` and `iosAdapterVersion` fields for agent consumers.
+The `Ad Network Matrix` lists required and detected networks before findings.
+Markdown shows `Android`, `iOS` and `Resolution`. JSON includes the evidence
+and nullable `androidAdapterVersion` and `iosAdapterVersion` fields.
+
+On iOS, the matrix reads active adapter pods or matching AppLovin Swift
+repositories, products and replacement targets. It uses Swift `adapterVersion`,
+not the encoded package version. Without that field the Swift adapter has
+no known native version. Pod entries nested under `versionInfo` are metadata,
+not independent dependencies.
+
+Adjoe Ads (`adjoe-ads`) detection is Android-only and optional. It requires
+`com.applovin.mediation:adjoeads-adapter`, not the Adjoe SDK alone. The matrix
+omits even explicit `AppLovinMediationAdjoeAdsAdapter` iOS beta pods. Check
+those declarations manually; a blank iOS version does not mean the pod is absent.
+
+Helix (`helix`) is optional on both platforms. Look for
+`com.applovin.mediation:helix-adapter`
+and the `AppLovinMediationHelixAdapter` pod or Swift product. The exact UPM IDs
+`com.applovin.mediation.adapters.helix.android` and
+`com.applovin.mediation.adapters.helix.ios` identify the adapter, but their
+encoded package versions do not establish native pins.
+
+Literal MAX adapter dependencies in committed main or launcher Gradle templates
+can supply Android versions unless the corresponding template is explicitly
+disabled. A declaration is not resolver output. Repository URLs, comments
+and partner SDKs alone are not adapter evidence.
 
 Matrix statuses:
 
@@ -140,7 +177,9 @@ Matrix statuses:
 - `missing`: no AppLovin adapter evidence was found for the network.
 - `needs-review`: static evidence was ambiguous.
 
-The matrix does not run External Dependency Manager, Gradle, CocoaPods, Unity, or dashboard APIs. Dynamic version ranges such as `10.+` are displayed as static evidence, not resolved to concrete package versions. Singular adapter-version fields are populated only when exactly one static version was found for that platform; they are `null` in JSON and `unknown` in Markdown when evidence is missing or ambiguous.
+The matrix reads files only. It displays ranges like `10.+` without resolving
+them. Each platform needs a single observed adapter version; missing or
+ambiguous values appear as `null` in JSON and `unknown` in Markdown.
 
 | Rule | Check | Default severity | Static-analysis limits | Remediation pattern |
 | --- | --- | --- | --- | --- |

@@ -66,7 +66,7 @@ Mediation: `max-unity`
 ## Scan Metadata
 
 - Tool: `easy-ads-validator`
-- Version: `1.5.0`
+- Version: `1.5.1`
 - Schema: `1.0`
 - Started at: `2026-12-18T11:20:22.9428270+00:00`
 - Project root: `sample-unity-project`

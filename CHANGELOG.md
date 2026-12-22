@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.5.1
+
+- Added compatibility checks for MAX Unity 8.7.1 and 9.7.1. The validator distinguishes the paired CocoaPods and Swift declarations in 8.7.1 from the Swift-only iOS core in 9.7.1.
+- Added LevelPlay Unity 9.7.0 and 9.7.1 checks for iOS Swift linker settings and Android dependency overrides when the relevant native SDK evidence is present.
+- Added CloudX Unity 4.13.1, 4.14.0, 4.14.1 and 4.14.2 support, including the switch to Swift Package Manager on iOS and matching Android x86_64 add-ons to the native core.
+- Added optional Helix adapter detection on MAX and LevelPlay (Android and iOS). LevelPlay's Voodoo adapter appears as Helix, not a second network.
+- Restricted MAX Adjoe Ads detection to the Android adapter. Explicit iOS beta pods previously shown in the matrix now require manual review.
+- Distinguish Unity EDM from Google EDM4U and flag conflicting resolver settings. Declared dependencies and committed resolution records remain separate.
+- Updated NuGet installation and support guides. SDK minimums, ad formats, CLI commands, the four read-only MCP tools and report schema 1.0 are unchanged.
+
 ## 1.5.0
 
 ### More Accurate Unity Audits
@@ -13,7 +23,7 @@
 
 ### Distribution
 
-- Updated JSON dependencies for the MCP server. Use a serviced .NET 10 runtime (10.0.16 or later in the 10.0 line). NuGet tools retain .NET 8 and 9 compatibility assets; those runtime lines are out of Microsoft support. Self-contained CLI archives now target .NET 10.
+- Updated JSON dependencies for the MCP server. Use a serviced .NET 10 runtime (10.0.16 or later in the 10.0 line). NuGet tools remain compatible with .NET 8 and 9, but Microsoft no longer supports those runtimes.
 - CLI commands, the four read-only MCP tools, report schema 1.0, mediation SDK baselines and supported ad formats are unchanged.
 
 This release was checked against a representative MAX game and static fixtures.

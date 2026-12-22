@@ -3,7 +3,6 @@
 ## Supported Versions
 
 Easy Ads Integration Validator supports security fixes for the versions below.
-The `1.5.x` line enters stable support when its release is published.
 
 | Version | Supported |
 | --- | --- |
@@ -41,7 +40,7 @@ We will acknowledge valid reports as soon as practical and publish remediation g
 
 In scope:
 
-- Vulnerabilities in the CLI package or direct-download binaries.
+- Vulnerabilities in the CLI or MCP server NuGet packages.
 - Release artifact integrity or provenance concerns.
 - Accidental exposure of private project paths or internal development material in public artifacts.
 

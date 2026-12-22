@@ -1,6 +1,6 @@
 # Documentation
 
-Easy Ads Integration Validator is a static Unity AppLovin MAX, LevelPlay, and CloudX mediation audit tool. This documentation targets package `1.5.0`; release availability is announced on [GitHub Releases](https://github.com/techdigga/easy-ads-integration-validator/releases). Use this page to choose the right guide.
+Easy Ads Integration Validator checks Unity projects using AppLovin MAX, LevelPlay, or CloudX. This documentation targets version `1.5.1`. Install the [CLI](https://www.nuget.org/packages/EasyAdsIntegrationValidator) and optional [MCP server](https://www.nuget.org/packages/EasyAdsIntegrationValidator.Mcp) from NuGet. See [release notes](https://github.com/techdigga/easy-ads-integration-validator/releases) for changes.
 
 ## Guides
 
@@ -14,7 +14,7 @@ Easy Ads Integration Validator is a static Unity AppLovin MAX, LevelPlay, and Cl
 | [CloudX Unity Profile](cloudx-unity-profile.md) | Review CloudX validation areas, evidence, matrices, official SDK documentation, and static-analysis limits. |
 | [Agent Contract](agent-contract.md) | Feed compact or full reports to Codex, Claude, or another coding agent safely. |
 | [JSON Report Schema](schemas/audit-report.schema.json) | Validate stable machine-readable reports in CI and agent workflows. |
-| [Artifact Verification](artifact-verification.md) | Verify release checksums and understand download trust limitations. |
+| [Verify your installation](artifact-verification.md) | Check package IDs, installed versions, and command paths. |
 
 ## Recommended Workflow
 

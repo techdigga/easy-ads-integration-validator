@@ -1,22 +1,14 @@
-## Summary
+<!-- Public PRs are for documentation only. Report validator bugs or request features through Issues. -->
 
-<!-- State the problem and the user-facing result. -->
+## Documentation change
+
+<!-- Which instructions were unclear or incorrect? Link a related issue if available. -->
 
 ## Scope
 
-- [ ] This change is limited to the stated issue.
-- [ ] Static Unity project inspection boundaries are unchanged, or the change documents the boundary explicitly.
-- [ ] No credentials, private project data, generated binaries, or proprietary SDK files are included.
+- [ ] This change only updates documentation and describes existing behavior.
+- [ ] Examples use synthetic data, with no private paths, identifiers, credentials or proprietary code.
 
 ## Verification
 
-<!-- List exact commands and results. Include focused tests for behavior changes. -->
-
-## Documentation
-
-- [ ] Public documentation is unchanged.
-- [ ] Public documentation was updated for changed commands, reports, profiles, policy, or limitations.
-
-## Review Notes
-
-<!-- Call out compatibility concerns, known limitations, or follow-up work. -->
+<!-- List the links, formatting or example commands you checked and note anything unverified. -->

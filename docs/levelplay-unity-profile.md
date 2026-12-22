@@ -20,7 +20,7 @@ Direct imports are recognized under `Assets/LevelPlay` and the legacy-compatible
 <!-- compatibility:profile-levelplay:start -->
 | Unity mediation SDK | Minimum SDK policy | Minimum Unity policy | Explicitly reviewed wrappers |
 | --- | --- | --- | --- |
-| Unity LevelPlay | 9.0.0 | 2022.3.62f2 | 9.4.1, 9.5.0, 9.6.0 |
+| Unity LevelPlay | 9.0.0 | 2022.3.62f2 | 9.4.1, 9.5.0, 9.6.0, 9.7.0, 9.7.1 |
 
 Reviewed wrappers are discrete evidence sets, not continuous ranges or upper bounds. Meeting a policy floor does not certify later SDK behavior. Unity wrapper and native dependency versions are separate; unreviewed evidence retains uncertainty.
 
@@ -38,7 +38,7 @@ coverage, not runtime certification or scene/prefab component support.
 
 - 9.4.1 uses the dictionary `SetGDPRConsents` API and global
   `LevelPlay.OnImpressionDataReady` event.
-- 9.5.0 and 9.6.0 add singular `SetGDPRConsent` and per-ad
+- 9.5.0, 9.6.0, 9.7.0 and 9.7.1 support singular `SetGDPRConsent` and per-ad
   `OnAdImpressionDataReady`. The older plural setter and global event remain
   callable but receive deprecation guidance. Explicit project aliases remain
   available without certifying official SDK behavior.
@@ -51,10 +51,24 @@ coverage, not runtime certification or scene/prefab component support.
   elsewhere does not establish one.
 
 Unity wrapper versions, native declarations and committed resolver records are
-separate evidence. The 9.6.0 package's Network Manager catalog is not a dependency
+separate evidence. The Network Manager catalog is not a dependency
 lock, and a dependency XML `unityversion` is not the Unity wrapper version.
 Four-part iOS pod versions are retained; CocoaPods and Swift alternatives do not
 prove installed packages or double linking.
+
+For [LevelPlay Unity 9.7.0 and 9.7.1](https://docs.unity.com/en-us/grow/levelplay/sdk/unity/changelog),
+the installer can request Unity EDM. Neither the installer script, a scripting
+define nor a catalog entry proves installation. The existing EDM4U minimum
+does not apply to Unity EDM's independent version line.
+
+On iOS, `LP006` checks the committed LevelPlay postprocessor when either of
+these two wrappers has unambiguous Unity EDM evidence, explicitly enabled
+Swift integration and a matching `UnityMediationSDK` 9.8.0 declaration.
+The `IronSourceSDK` 9.8.0.0 pod is an alternative, not a version conflict.
+The main target's `-ObjC` flag alone does not cover UnityFramework. Upgrade
+9.7.0 to 9.7.1 or verify an equivalent hook if the framework flag cannot
+be confirmed. A modified or missing SDK hook can still warrant review on
+9.7.1. No generated Xcode project is required or inspected.
 
 For explicit Android native SDK 9.8.0 evidence, `LP009` can advise reviewing
 copied blanket ProGuard keep rules and incompatible explicit Ad Quality pins
@@ -82,7 +96,7 @@ Default severities and confidence behavior below are the profile defaults before
 | `LP006` | LevelPlay adapter and dependency evidence under the supplied root satisfies the configured network policy. | Medium | Missing policy-required networks, unresolved output, dependency/resolver version conflicts, SDK 9+ with an adapter major below 5, and platform gaps are `WARN`; optional networks that are not installed do not fail the rule; unavailable matrix evidence is low-confidence `UNKNOWN`. | Review adapter metadata and resolver output; manual resolution is allowed, but align concrete versions, adapter compatibility, and platform coverage when evidence is present. |
 | `LP007` | Unity editor version is at least `2022.3.62f2`. | High | A parsed version below the protected minimum is high-confidence `FAIL`; missing or malformed project-version evidence is low-confidence `UNKNOWN`. | Upgrade to Unity `2022.3.62f2` or newer. Unity 6 is recommended when practical for current mobile-ad-network support. |
 | `LP008` | Android minimum API is at least `24` and target API is at least `36`. | High | A parsed value below policy is high-confidence `FAIL`; missing or automatic target settings are low-confidence `UNKNOWN`. | Set the project Android minimum and target API levels to the configured policy values. |
-| `LP009` | External Dependency Manager, GVH resolver settings, Jetifier, resolver output, and custom Gradle-template evidence are reviewable. | Medium | Missing EDM is high-confidence `FAIL`; EDM below `1.2.185` is high-confidence `FAIL`; missing or incomplete resolver output is `WARN` because manual resolution can be valid; missing GVH evidence is `UNKNOWN`. | Install EDM `1.2.185` or newer, review GVH/Jetifier settings, and resolve LevelPlay dependencies when appropriate. Keep enabled custom Gradle templates present under the supplied root. |
+| `LP009` | Android resolver installation, settings, Jetifier, resolver output and custom Gradle templates. | Medium | Missing resolver or legacy EDM below `1.2.185` is `FAIL`. Missing or conflicting settings and mixed providers are `UNKNOWN`. Incomplete resolver output is `WARN` because manual resolution can be valid. | Verify the active provider and its Jetifier settings. Keep enabled custom Gradle templates present and resolve dependencies when appropriate. |
 | `LP010` | iOS deployment target is at least `13.0`; `15.0` or newer is recommended. | Medium | Below `13.0` is high-confidence `FAIL`; `13.0` through `14.x` is high-confidence `WARN`; missing or malformed evidence is low-confidence `UNKNOWN`. | Raise the iOS deployment target to `15.0` or newer when possible. |
 | `LP011` | Custom Android manifest ownership and required permission source evidence are compatible. | High | Missing required source evidence remains `FAIL`; committed library declarations or recognized build-hook additions can satisfy permissions. Conditional declarations, merge directives, and unresolved mutations are `WARN`. Existing child-directed applicability is unchanged. | Keep the custom manifest when enabled and provide visible `INTERNET`, `ACCESS_NETWORK_STATE`, and conditional `AD_ID` evidence. If dependency archives supply permissions, review the merged build manually; missing source evidence does not prove a runtime defect. |
 | `LP012` | An iOS `NSUserTrackingUsageDescription` value is available under the supplied root when policy requires it. | Medium | iOS settings, source literals, or recognized iOS build/post-process assignments and calls are high-confidence `PASS`; missing source evidence is low-confidence `UNKNOWN`; generated `Info.plist` and Xcode output are not inferred. | Add or review the ATT usage-description value used by the iOS build. |
@@ -108,7 +122,7 @@ Default severities and confidence behavior below are the profile defaults before
 | `LP032` | Fullscreen retry behavior has visible delay, cap, or backoff evidence. | Medium | Static analysis cannot prove runtime retry limits; missing retry evidence remains `UNKNOWN` because LP031 owns retry existence. | Add a retry cap, fixed delay plus limit, exponential backoff, or a maximum delay clamp. |
 | `LP033` | Fullscreen load-failed, display-failed, and closed callbacks reach a load on the matching ad object. | Medium | Bounded same-owner helpers/events and literal/`nameof` Unity Invoke are recognized. Forwarded literals and simple same-file enum values select matching switch/if branches. Matching terminal receiver names must also share the callback's qualified owner and source file; a different owner's namesake field is not proof. Wrong, dynamic or mutated discriminators and runtime-conditional parameter routing do not prove recovery. Missing terminal callback evidence is `UNKNOWN`. | Verify that each terminal callback reaches `LoadAd` on the matching object through a helper, subscriber, or scheduled consumer. |
 | `LP034` | Initial LevelPlay loading is staged behind initialization callbacks, guards, or delays. | Low | This is a best-practice advisory and does not prove runtime sequencing. | Start the first load after initialization success and stage later formats behind a guard or delay. |
-| `LP035` | Optional impression-data callbacks cover visible ad instances with version-appropriate ordering. | Medium | Reviewed 9.4.1 global events remain valid; reviewed 9.5.0/9.6.0 per-ad callbacks are instance-specific. Missing/ambiguous version, ordering or coverage is advisory; runtime delivery is not proven. | Subscribe per instance before load/show, or use the legacy global callback before initialization; review deprecation guidance for the detected wrapper. |
+| `LP035` | Optional impression-data callbacks cover visible ad instances with version-appropriate ordering. | Medium | Global events remain valid on 9.4.1. The reviewed wrappers with per-ad callbacks require instance-specific evidence. Uncertain versions, ordering or coverage are advisory; runtime delivery is not proven. | Subscribe per instance before load/show, or use the legacy global callback before initialization; review deprecation guidance for the detected wrapper. |
 | `LP036` | Detected Firebase Analytics, AppsFlyer, and Adjust revenue contracts have canonical event/API and required field evidence. | Low | No detected provider keeps the rule neutral; incomplete provider evidence is advisory because provider delivery, dashboards, and indirect runtime pipelines are not proven. | Forward LevelPlay impression revenue through each detected provider's canonical contract with required value, currency, and network/mediation fields where applicable. |
 | `LP037` | LevelPlay revenue handlers avoid direct Unity UI/scene mutation without a recognized main-thread dispatch body. | Low | Nullable payload fields need not all be present; generated code, actual values and runtime callback behavior are outside the boundary. | Preserve useful metadata when available, handle nullable revenue, and dispatch UI/scene work to Unity's main thread. |
 | `LP038` | LevelPlay adapter-debug settings are disabled for production. | Medium | Reads LevelPlay settings under the supplied root; it cannot prove which Unity configuration was used for a particular build. | Disable `EnableAdapterDebug` before release unless the release intentionally requires adapter diagnostics. |
@@ -151,7 +165,7 @@ The platform rules inspect supported Unity project evidence present under the su
 
 - `LP007` reads `ProjectSettings/ProjectVersion.txt` and compares the Unity editor version using a Unity-aware parser that handles suffixes such as `f2`.
 - `LP008` reads recognized Unity Android API settings and reports `UNKNOWN` when Unity leaves the target API automatic or no authoritative value is present.
-- `LP009` checks External Dependency Manager package/settings evidence, `ProjectSettings/GvhProjectSettings.xml`, Jetifier, resolver output, and the relationship between enabled custom Gradle toggles and template files. Resolver output is advisory because a team may resolve dependencies manually before building.
+- `LP009` checks resolver installation, Android settings in `ProjectSettings/GvhProjectSettings.xml` or `ProjectSettings/ExternalDependencyManagerResolverSettings.asset`, Jetifier, resolver output and custom Gradle templates. Resolver output is advisory because a team may resolve dependencies manually before building.
 - `LP006` reviews the profile-owned adapter matrix against `requiredNetworks`. Missing optional networks are not failures; required missing networks, concrete dependency/resolver version disagreements, unresolved evidence, and detected platform gaps are advisory warnings.
 - `LP010` reads Unity iOS deployment-target settings under the supplied root. It treats `13.0` as the protected minimum and warns below the recommended `15.0` target.
 - `LP011` checks the custom main manifest and direct `Assets/Plugins/Android/*.androidlib/AndroidManifest.xml` files. Library metadata cannot substitute for application settings. XML namespaces, removal directives, API-limited permissions, and available importer settings are considered; conditional sources require review. Exact additions in recognized Unity build callbacks or bounded same-type synchronous helpers can satisfy permission evidence. Loose SDK templates, archives, external packages, and generated manifests are not read by this check.
@@ -203,6 +217,14 @@ LevelPlay reports include a profile-owned adapter matrix when matrix evidence is
 | `platform-gap` | The project contains evidence for a platform, but the detected adapter has no matching dependency evidence for that platform. |
 
 The matrix can include installed adapter identifiers, Android/iOS version strings, dependency metadata, resolver evidence, platform-gap status, compatibility-conflict metadata, and source paths. Dynamic ranges remain static evidence; the CLI does not resolve them. A version conflict includes multiple concrete versions on one platform, disagreement between dependency metadata and resolver output, and the documented LevelPlay 9+ adapter-major floor. The adapter-major check is intentionally conservative and does not claim that a concrete adapter is runtime-compatible; Unity's Integration Helper remains the authoritative runtime verification path.
+
+Helix is optional. Its LevelPlay adapter files use the Voodoo name, so
+`voodoo` and `helix` share one `helix` row. The Android adapter is
+`com.unity3d.ads-mediation:voodoo-adapter`. On iOS the matrix recognizes
+the LevelPlay Voodoo Swift package's `VoodooAdapter` product and the legacy
+`IronSourceVoodooAdapter` pod. In a paired declaration, a Swift replacement
+at `5.7.0` and its pod at `5.7.0.0` are equivalent. The Unity adapter package
+version and the partner SDK (`VoodooAdn`) are not native adapter versions.
 
 ## Static Boundary
 

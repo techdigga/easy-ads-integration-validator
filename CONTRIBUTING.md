@@ -1,22 +1,24 @@
 # Contributing
 
-Thank you for helping improve Easy Ads Integration Validator. Contributions should keep the tool focused on static inspection of Unity AppLovin MAX, LevelPlay, and CloudX mediation projects.
+This public repository accepts **documentation pull requests only**. The validator
+source is not distributed here. For incorrect findings, installation problems,
+or proposed changes to validator behavior, see [Support](SUPPORT.md).
 
 ## Before Opening A Change
 
 - Search existing issues and pull requests for related work.
 - For substantial changes, open an issue first so the intended behavior can be discussed.
-- Keep changes focused and avoid unrelated formatting or dependency updates.
-- Do not include credentials, private project data, generated binaries, or proprietary SDK files.
+- Keep changes focused on the instructions, examples or links that need correction.
+- Use synthetic examples. Do not include private paths, identifiers, credentials,
+  project data, generated binaries or proprietary SDK files.
 
 ## Pull Requests
 
-Describe the user-facing problem, the approach, and any compatibility or scope implications. Include focused tests or validation for behavior changes, and update public documentation when commands, reports, supported profiles, or limitations change.
+Explain what was unclear or incorrect and how the change helps readers.
+Check the rendered Markdown and links. For changed commands, include the
+installed tool version and what you verified, or state what you could not run.
 
-Before submitting, run the narrowest relevant checks locally and report the exact commands and results in the pull request. Do not claim runtime, dashboard, emulator, device, or generated-build validation from this static tool.
-
-## Reporting A Problem
-
-Use the bug-report form for reproducible defects and include the tool version, operating system, target framework, command shape, redacted output, and the smallest project evidence that demonstrates the issue. Use the feature-request form for proposed behavior changes.
+Keep examples within static project inspection. Do not claim runtime,
+dashboard, emulator, device or generated-build verification.
 
 All contributors are expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md). Security concerns belong in [SECURITY.md](SECURITY.md), not in a public issue.

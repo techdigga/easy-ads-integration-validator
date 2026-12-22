@@ -5,9 +5,9 @@ Policy floors and explicitly reviewed evidence for the three Unity mediation pro
 <!-- compatibility:catalog:start -->
 | Unity mediation SDK | Minimum SDK policy | Minimum Unity policy | Explicitly reviewed wrappers |
 | --- | --- | --- | --- |
-| MAX Unity | 8.6.0 | 2022.3.62f2 | 8.6.4, 8.6.5, 8.6.6, 8.6.7, 8.7.0 |
-| Unity LevelPlay | 9.0.0 | 2022.3.62f2 | 9.4.1, 9.5.0, 9.6.0 |
-| CloudX Unity | 4.10.0 | 2022.3.62f2 | 4.10.0, 4.12.0, 4.13.0 |
+| MAX Unity | 8.6.0 | 2022.3.62f2 | 8.6.4, 8.6.5, 8.6.6, 8.6.7, 8.7.0, 8.7.1, 9.7.1 |
+| Unity LevelPlay | 9.0.0 | 2022.3.62f2 | 9.4.1, 9.5.0, 9.6.0, 9.7.0, 9.7.1 |
+| CloudX Unity | 4.10.0 | 2022.3.62f2 | 4.10.0, 4.12.0, 4.13.0, 4.13.1, 4.14.0, 4.14.1, 4.14.2 |
 
 Reviewed wrappers are discrete evidence sets, not continuous ranges or upper bounds. Meeting a policy floor does not certify later SDK behavior. Unity wrapper and native dependency versions are separate; unreviewed evidence retains uncertainty.
 
@@ -24,6 +24,8 @@ Bundled native references are not resolved-library evidence or compatibility ran
 | 8.6.6 | 13.6.4 | 13.6.4 |
 | 8.6.7 | 13.7.0 | 13.7.0 |
 | 8.7.0 | 13.7.0 | 13.7.0 |
+| 8.7.1 | 13.7.1 | 13.7.1 |
+| 9.7.1 | 13.7.1 | 13.7.1 |
 
 ## Unity LevelPlay
 
@@ -42,6 +44,10 @@ Expected core declarations are not observed resolution. Native behavior requires
 | 4.10.0 | 4.10.0 | 3.11.0 |
 | 4.12.0 | 4.12.0 | 3.12.0 |
 | 4.13.0 | 4.13.0 | 3.13.0 |
+| 4.13.1 | 4.13.1 | 3.13.0 |
+| 4.14.0 | 4.14.0 | 3.14.0 |
+| 4.14.1 | 4.14.0 | 3.14.0 |
+| 4.14.2 | 4.14.1 | 3.14.0 |
 
 ## Exclusions
 
@@ -51,4 +57,17 @@ Expected core declarations are not observed resolution. Native behavior requires
 - CloudX advanced loading/arbitration paths retain explicit coverage limitations.
 <!-- compatibility:catalog:end -->
 
-For rule-specific evidence boundaries, see the [MAX](max-unity-profile.md), [LevelPlay](levelplay-unity-profile.md), and [CloudX](cloudx-unity-profile.md) profiles.
+## Reviewing an SDK upgrade
+
+- [MAX](max-unity-profile.md#reviewed-sdk-versions): 8.7.1 declares the iOS core
+  through both CocoaPods and Swift Package Manager. With 9.7.1, check that Swift
+  resolution is enabled instead of adding a missing pod.
+- [LevelPlay](levelplay-unity-profile.md#reviewed-sdk-versions): for 9.7.0 and
+  9.7.1 using Unity EDM and Swift, check the UnityFramework linker settings
+  separately from the main target.
+- [CloudX](cloudx-unity-profile.md#network-and-revenue-reports): the reviewed
+  4.14 wrappers use Swift Package Manager for the iOS core. On Android, compare
+  any required x86_64 add-on with the native core, not the Unity wrapper.
+
+See [reading dependency evidence](configuration.md#reading-dependency-evidence)
+before interpreting adapter versions or missing resolution records.

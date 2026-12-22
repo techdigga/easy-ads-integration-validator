@@ -216,9 +216,28 @@ Valid severities are `info`, `low`, `medium`, `high`, and `critical` case-insens
 - `mintegral`
 - `pangle`
 
-If a project intentionally uses a smaller or different network set, set this list in local policy. Static evidence may come from Unity packages, EDM4U resolver files/settings, Android Gradle files, iOS pods/plists/postprocess files, or plugin artifacts present under the supplied root.
+Set this list in local policy if the project uses a different network set.
+It seeds the MAX `Ad Network Matrix` but does not hide other detected adapters.
+Adjoe Ads (`adjoe-ads`, Android) and Helix (`helix`, Android and iOS) are
+optional. LevelPlay reports its Voodoo adapter as Helix; do not add a second
+network for the same adapter.
 
-The same list also seeds the MAX `Ad Network Matrix` report section. The matrix may include additional detected networks when adapter evidence appears under the supplied root. It only treats Android dependencies as resolved when resolver evidence contains AppLovin mediation adapter artifacts such as `com.applovin.mediation:*adapter*` or `AppLovinMediation*Adapter`; third-party SDK libraries alone are not counted as MAX adapter resolution.
+### Reading dependency evidence
+
+- Check the selected profile and target before comparing versions. A Unity
+  wrapper, a mediation adapter and a native SDK can have different versions.
+- Google EDM4U and Unity EDM use separate version lines. Do not compare
+  Unity EDM with the Google EDM4U minimum. If resolver settings disagree,
+  inspect `ProjectSettings/GvhProjectSettings.xml` and
+  `ProjectSettings/ExternalDependencyManagerResolverSettings.asset` for the
+  affected platform.
+- On Android, a network SDK alone does not establish MAX adapter resolution.
+  Look for the AppLovin adapter in committed resolver output. [MAX004](max-unity-profile.md#sdk-import-and-version)
+  requires MAX output; [LP009](levelplay-unity-profile.md#platform-rule-semantics)
+  treats missing output as advisory because resolution may happen at build time.
+- On iOS, a Swift Package Manager declaration and the CocoaPod it replaces
+  are not proof of duplicate linking. Neither proves successful resolution.
+  Compare declarations with the native references in the matching profile guide.
 
 ## Analytics revenue sink mode
 

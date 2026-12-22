@@ -14,21 +14,25 @@ dotnet --list-sdks
 dotnet --list-runtimes
 ```
 
-Run the appropriate command in macOS Terminal or Windows PowerShell:
+Install the [CLI from NuGet](https://www.nuget.org/packages/EasyAdsIntegrationValidator)
+using macOS Terminal or Windows PowerShell. Choose one block.
 
 ```text
 # First installation
-dotnet tool install --global EasyAdsIntegrationValidator --version 1.5.0
-# Or update an existing installation
-dotnet tool update --global EasyAdsIntegrationValidator --version 1.5.0
-# Verify
+dotnet tool install --global EasyAdsIntegrationValidator --version 1.5.1
 easy-ads-validator --version
 ```
 
-Prefer no .NET installation? Use a matching self-contained CLI archive from
-[Releases](https://github.com/techdigga/easy-ads-integration-validator/releases)
-and follow its included README. See Microsoft's [.NET tool guide](https://learn.microsoft.com/en-us/dotnet/core/tools/global-tools)
-for global-tool installation details.
+```text
+# Or update an existing installation
+dotnet tool update --global EasyAdsIntegrationValidator --version 1.5.1
+easy-ads-validator --version
+```
+
+The [MCP server](https://www.nuget.org/packages/EasyAdsIntegrationValidator.Mcp)
+is optional. Keep its version aligned with the CLI.
+[Verify your installation](artifact-verification.md) or read the
+[release notes](https://github.com/techdigga/easy-ads-integration-validator/releases).
 
 ## 2. Scan Your Unity Project
 
@@ -87,6 +91,10 @@ better, but it is a triage aid, not a certificate that ads work.
 | `UNKNOWN` | Supply or inspect missing evidence; do not assume the integration is broken. |
 | `INTERNAL_WARN` | Read diagnostics: this rule could not complete normally. |
 | `PASS` | The static check found sufficient evidence, not proof of runtime behavior. |
+
+For adapter findings, [read the network matrix](configuration.md#reading-dependency-evidence)
+before changing dependencies. Compare Android and iOS separately and check
+whether the report found a declaration or a committed resolver record.
 
 | Exit code | Meaning |
 | --- | --- |
@@ -154,7 +162,7 @@ Example request after registering the server:
   the game's SDK policy just to install the tool.
 - **Missing runtime/framework:** compare the launch error with
   `dotnet --list-runtimes`. Install a supported runtime matching the executable's
-  architecture, or use the matching self-contained archive. On macOS, avoid
+  architecture. On macOS, avoid
   mixing ARM64 and Intel .NET installations; check `dotnet --info`.
 - **Slow or incomplete scan:** append `--verbose` to the same scan command for
   progress on stderr. Inspect diagnostics, skipped files and performance data;

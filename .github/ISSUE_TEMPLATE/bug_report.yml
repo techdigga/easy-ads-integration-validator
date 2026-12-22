@@ -6,28 +6,62 @@ labels:
 body:
   - type: markdown
     attributes:
-      value: Remove credentials, app identifiers, customer data, and proprietary source before submitting.
+      value: |
+        This report will be public. Remove credentials, SDK keys, app and ad unit IDs,
+        personal paths, customer data, and proprietary code. Do not attach full reports.
+        For suspected vulnerabilities, use the [security policy](https://github.com/techdigga/easy-ads-integration-validator/security/policy).
   - type: input
     id: version
     attributes:
       label: Validator version
-      description: Include the package or archive version.
-      placeholder: 0.1.x-beta
+      description: "Use `easy-ads-validator --version` or `easy-ads-validator-mcp --version`. If installation failed, give the requested version."
     validations:
       required: true
+  - type: dropdown
+    id: profile
+    attributes:
+      label: Mediation profile
+      options:
+        - max-unity (default)
+        - levelplay-unity
+        - cloudx-unity
+        - Multiple or not applicable
+    validations:
+      required: true
+  - type: input
+    id: sdk-version
+    attributes:
+      label: Unity mediation SDK version
+      description: Give the Unity plugin or package version, not the native SDK version. Leave blank if unknown or unrelated.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Affected Unity target
+      options:
+        - Android
+        - iOS
+        - Both
+        - Unknown or not applicable
+    validations:
+      required: true
+  - type: input
+    id: rule-id
+    attributes:
+      label: Rule ID
+      description: For a disputed finding, include its rule ID if available.
+      placeholder: MAX033
   - type: input
     id: environment
     attributes:
       label: Environment
-      description: Include operating system and .NET target framework.
-      placeholder: macOS 15, .NET 9
+      description: Include host operating system, .NET version and Unity editor version if applicable.
     validations:
       required: true
   - type: textarea
     id: command
     attributes:
-      label: Command
-      description: Paste the redacted command and relevant options.
+      label: Reproduction steps
+      description: Include the redacted CLI command or MCP tool name and relevant options.
     validations:
       required: true
   - type: textarea
@@ -47,4 +81,4 @@ body:
     id: evidence
     attributes:
       label: Redacted evidence
-      description: Include the smallest report or project evidence that reproduces the problem.
+      description: Share only the relevant finding or error excerpt. Use synthetic values instead of project data.

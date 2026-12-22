@@ -7,7 +7,7 @@ See the [SDK compatibility catalog](https://github.com/techdigga/easy-ads-integr
 <!-- compatibility:profile-cloudx:start -->
 | Unity mediation SDK | Minimum SDK policy | Minimum Unity policy | Explicitly reviewed wrappers |
 | --- | --- | --- | --- |
-| CloudX Unity | 4.10.0 | 2022.3.62f2 | 4.10.0, 4.12.0, 4.13.0 |
+| CloudX Unity | 4.10.0 | 2022.3.62f2 | 4.10.0, 4.12.0, 4.13.0, 4.13.1, 4.14.0, 4.14.1, 4.14.2 |
 
 Reviewed wrappers are discrete evidence sets, not continuous ranges or upper bounds. Meeting a policy floor does not certify later SDK behavior. Unity wrapper and native dependency versions are separate; unreviewed evidence retains uncertainty.
 
@@ -20,6 +20,10 @@ Expected core declarations are not observed resolution. Native behavior requires
 | 4.10.0 | 4.10.0 | 3.11.0 |
 | 4.12.0 | 4.12.0 | 3.12.0 |
 | 4.13.0 | 4.13.0 | 3.13.0 |
+| 4.13.1 | 4.13.1 | 3.13.0 |
+| 4.14.0 | 4.14.0 | 3.14.0 |
+| 4.14.1 | 4.14.0 | 3.14.0 |
+| 4.14.2 | 4.14.1 | 3.14.0 |
 <!-- compatibility:profile-cloudx:end -->
 
 ```bash
@@ -28,9 +32,9 @@ easy-ads-validator scan /path/to/unity-project --mediation cloudx --profile clou
 
 ## Scope And Evidence
 
-The compatibility refresh has version-boundary fixture coverage and matching
-CLI/MCP reports. No representative CloudX game was available for this refresh;
-the earlier demo acceptance was not rerun. These results do not certify runtime
+The compatibility refresh uses version-boundary fixtures and reviewed release
+packages. No representative CloudX game was available for this refresh; the
+earlier demo acceptance was not rerun. These results do not certify runtime
 integration or expand the supported ad formats.
 
 - Standalone interstitial, rewarded, banner, and MREC flows are the initial scope. First Look, Trusted Arbiter, Orchestrator, and unsupported formats receive explicit coverage limits, not complete-validation claims.
@@ -52,9 +56,9 @@ These are static checks, not guarantees that ads serve or legal requirements are
 | `CX003` | Duplicate active installations. | Keep a single active CloudX installation; distinguish inactive backups from compiled SDK copies. |
 | `CX004` | Runtime and Editor assembly definitions. | Restore valid SDK assembly definitions and their intended platform boundaries. |
 | `CX005` | Selected-platform bridges and integration artifacts. | Restore the required Android/iOS source artifacts from the official package. |
-| `CX006` | EDM presence and minimum version. | Keep External Dependency Manager at 1.2.185 or newer for the applicable platform. |
+| `CX006` | Resolver installation and Google EDM4U minimum version. | Check the active platform's EDM4U tooling against the 1.2.185 minimum. Unity EDM evidence returns `UNKNOWN` because its version is not comparable. |
 | `CX007` | Core native dependency declarations. | Retain valid CloudX dependency XML and platform declarations; a template is not resolved output. |
-| `CX008` | Platform-specific resolver settings. | Review GVH Android/iOS settings for the selected platform; manual resolution is allowed. |
+| `CX008` | Platform-specific resolver settings. | Review the selected platform's resolver configuration, including Swift Package Manager on reviewed 4.14 iOS integrations. Manual resolution is allowed. |
 | `CX010` | Unity version meets policy. | Use Unity 2022.3.62f2 or newer; verify the chosen editor against the SDK's supported toolchain. |
 | `CX011` | Android API levels meet policy. | Review explicit minimum and target SDK settings; automatic or unavailable values cannot establish a concrete API level. |
 | `CX012` | Enabled custom Gradle templates and toolchain evidence. | Keep enabled templates present and compatible with the resolver and reviewed SDK; disabled optional templates need not exist. |
@@ -112,6 +116,23 @@ or unreviewed pins cannot inherit newer behavior from the Unity version alone.
 Known iOS source hooks require the matching wrapper and exact reviewed raw-byte
 hash. A matching class name or a modified hook does not qualify for that shortcut.
 
+On iOS, the reviewed releases through 4.13.1 declare CloudX using CocoaPods.
+The reviewed 4.14 wrappers use Swift Package Manager. The validator checks
+the CloudX repository, product, replacement pod and target together. Active
+legacy CloudX pods prompt migration review, not a claim of duplicate linking.
+Unrelated pods, partner SDKs, analytics connectors and mediators are not
+adapter installations. Encoded Swift package versions without adapter metadata
+do not establish native adapter versions.
+
+Only the reviewed 4.14.1 and 4.14.2 iOS bridges populate the per-unit session
+map when supplied. A matching branch on `IsOrchestratorEnabled` can establish
+loading mode for that unit. An empty map or property declaration cannot.
+
+On Android, the reviewed 4.14 wrappers get an x86_64 add-on check only when
+Unity explicitly selects that architecture. Compare `io.cloudx:sdk-x86_64`
+with `io.cloudx:sdk`, not the wrapper: for Unity wrapper 4.14.2, the expected
+Android core and matching add-on are 4.14.1.
+
 Newer native SDK transient initialization retry does not establish permanent
 failure handling or justify duplicate initialization. Automatic expired-ad
 replacement is not recovery after close or display failure. Readiness still
@@ -121,7 +142,7 @@ assumed across native releases.
 
 Active BidMachine declarations are recognized; commented templates are not
 installed adapters. Reviewed iOS adapter pins for Meta 6.22.1.0, Digital Turbine
-8.5.1.0 and MobileFuse 1.13.0.0 carry a 15.0 deployment requirement; core alone
+8.5.1.0, MobileFuse 1.13.0.0 and BidMachine 4.0.0.0 carry a 15.0 deployment requirement; core alone
 still declares 13.0. Android core 4.13.0 guidance checks explicit OkHttp evidence
 against the reviewed 4.x minimum 4.12.1 or 5.x minimum 5.5.1. Missing transitive
 evidence is not proof of an incompatible library.
@@ -130,7 +151,7 @@ Optional iOS ad-values and mediator metadata do not become mandatory revenue
 fields. Existing destination-specific payload and background UI safety checks
 remain in effect for all reviewed wrappers.
 
-The network matrix reports declaration and resolution evidence, Android/iOS versions, platform gaps, and conflicts. Commented adapter templates do not become installed networks. Unrelated native libraries remain separate rather than being attributed to CloudX. The matrix cannot prove Gradle/CocoaPods resolution or native runtime initialization.
+The network matrix reports declaration and resolution evidence, Android/iOS versions, platform gaps, and conflicts. Commented adapter templates do not become installed networks. Unrelated native libraries remain separate rather than being attributed to CloudX. The matrix cannot prove Gradle, CocoaPods or Swift package resolution or native runtime initialization.
 
 Dependency XML discovery uses fixed SDK/Editor roots plus Editor directories already present in the shared C# index, not a second unrestricted Assets traversal. Literal top-level dependency blocks can be read inside supported Unity template shapes. External scripts, local JAR inputs, generated placeholders, and opaque template sections retain incomplete resolution/compatibility evidence even when declared adapter rows are shown.
 
