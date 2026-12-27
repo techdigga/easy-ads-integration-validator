@@ -115,14 +115,14 @@ NuGet tool installation requires a .NET SDK, not only a runtime. Use the .NET 10
 **First install**
 
 ```bash
-dotnet tool install --global EasyAdsIntegrationValidator --version 1.5.1
+dotnet tool install --global EasyAdsIntegrationValidator --version 1.5.2
 easy-ads-validator --version
 ```
 
 **Update an existing installation**
 
 ```bash
-dotnet tool update --global EasyAdsIntegrationValidator --version 1.5.1
+dotnet tool update --global EasyAdsIntegrationValidator --version 1.5.2
 easy-ads-validator --version
 ```
 
@@ -196,11 +196,11 @@ easy-ads-validator scan "$UNITY_PROJECT" --format json --report-detail compact -
 For Codex, Claude, or another MCP client, install the optional server at the same version as the CLI:
 
 ```bash
-dotnet tool install --global EasyAdsIntegrationValidator.Mcp --version 1.5.1
+dotnet tool install --global EasyAdsIntegrationValidator.Mcp --version 1.5.2
 easy-ads-validator-mcp --version
 ```
 
-Already installed? Use `dotnet tool update --global EasyAdsIntegrationValidator.Mcp --version 1.5.1` instead. Follow [MCP setup](docs/agent-contract.md#mcp-onboarding) to register the local stdio server. It uses the same deterministic validator, does not call an LLM, and does not modify Unity files.
+Already installed? Use `dotnet tool update --global EasyAdsIntegrationValidator.Mcp --version 1.5.2` instead. Follow [MCP setup](docs/agent-contract.md#mcp-onboarding) to register the local stdio server. It uses the same deterministic validator, does not call an LLM, and does not modify Unity files.
 
 ## Configuration
 

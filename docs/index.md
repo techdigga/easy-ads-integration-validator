@@ -1,6 +1,6 @@
 # Documentation
 
-Easy Ads Integration Validator checks Unity projects using AppLovin MAX, LevelPlay, or CloudX. This documentation targets version `1.5.1`. Install the [CLI](https://www.nuget.org/packages/EasyAdsIntegrationValidator) and optional [MCP server](https://www.nuget.org/packages/EasyAdsIntegrationValidator.Mcp) from NuGet. See [release notes](https://github.com/techdigga/easy-ads-integration-validator/releases) for changes.
+Easy Ads Integration Validator checks Unity projects using AppLovin MAX, LevelPlay, or CloudX. This documentation targets version `1.5.2`. Install the [CLI](https://www.nuget.org/packages/EasyAdsIntegrationValidator) and optional [MCP server](https://www.nuget.org/packages/EasyAdsIntegrationValidator.Mcp) from NuGet. See [release notes](https://github.com/techdigga/easy-ads-integration-validator/releases) for changes.
 
 ## Guides
 

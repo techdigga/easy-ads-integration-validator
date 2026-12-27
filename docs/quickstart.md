@@ -19,13 +19,13 @@ using macOS Terminal or Windows PowerShell. Choose one block.
 
 ```text
 # First installation
-dotnet tool install --global EasyAdsIntegrationValidator --version 1.5.1
+dotnet tool install --global EasyAdsIntegrationValidator --version 1.5.2
 easy-ads-validator --version
 ```
 
 ```text
 # Or update an existing installation
-dotnet tool update --global EasyAdsIntegrationValidator --version 1.5.1
+dotnet tool update --global EasyAdsIntegrationValidator --version 1.5.2
 easy-ads-validator --version
 ```
 

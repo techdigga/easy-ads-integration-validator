@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.2
+
+- MAX ad-unit findings now show relevant SDK calls and local configuration before unrelated dependency files. Compact reports prioritize distinct ad formats and platform settings.
+- MAX, LevelPlay and CloudX resolver checks now retain separate settings and source locations when Unity EDM and Google EDM4U agree. Conflicting settings show the recognized values and their locations.
+- CloudX reports Android and iOS resolver conflicts together and counts references omitted from compact reports. Use `--report-detail full` to inspect all recorded locations.
+- SDK minimums, validation policies, CLI commands, the four read-only MCP tools and report schema 1.0 are unchanged.
+
 ## 1.5.1
 
 - Added compatibility checks for MAX Unity 8.7.1 and 9.7.1. The validator distinguishes the paired CocoaPods and Swift declarations in 8.7.1 from the Swift-only iOS core in 9.7.1.
